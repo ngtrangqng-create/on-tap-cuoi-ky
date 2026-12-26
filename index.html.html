@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập cuối học kì I</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Arial', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      scroll-behavior: smooth;
+    }
+    .option-card {
+      transition: all 0.16s ease-in-out;
+    }
+    .option-card:active {
+      transform: scale(0.99);
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-2.5">
+      <!-- Top Row: Title + Timer & Controls -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-md shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight leading-tight">
+              Ôn tập cuối học kì I
+            </h1>
+            <p id="header-subtitle" class="text-xs text-slate-500 font-medium">
+              Môn Lịch sử &bull; 37 câu trắc nghiệm &bull; 6 câu Đúng/Sai
+            </p>
+          </div>
+        </div>
+
+        <!-- Timer, Progress & Actions -->
+        <div id="quiz-header-stats" class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="timer-display" class="text-sm font-bold text-slate-700 tabular-nums">00:00</span>
+            <button id="btn-timer-toggle" type="button" onclick="toggleTimer()" class="ml-1 px-2 py-0.5 text-[11px] font-bold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+              Tạm dừng
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5 bg-blue-50 px-3 py-1.5 rounded-xl border border-blue-200">
+            <span class="text-xs font-semibold text-blue-700">Đã làm:</span>
+            <span id="progress-count" class="text-sm font-bold text-blue-800 tabular-nums">0/43</span>
+          </div>
+          <button id="btn-reset-top" type="button" onclick="confirmReset()" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 active:scale-95 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Làm lại
+          </button>
+          <button id="btn-submit-top" type="button" onclick="submitQuiz()" class="inline-flex items-center px-4 py-1.5 text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm active:scale-95 transition">
+            Nộp bài
+          </button>
+        </div>
+      </div>
+
+      <!-- Subject Navigation Tabs -->
+      <nav class="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="Chọn môn học">
+        <button type="button" onclick="switchSubject('lichsu')" id="tab-lichsu" class="subject-tab shrink-0 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all border">
+          Lịch sử
+        </button>
+        <button type="button" onclick="switchSubject('gdqp')" id="tab-gdqp" class="subject-tab shrink-0 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all border">
+          GDQP&amp;AN
+        </button>
+        <button type="button" onclick="switchSubject('hoa')" id="tab-hoa" class="subject-tab shrink-0 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all border">
+          Hóa học
+        </button>
+        <button type="button" onclick="switchSubject('sinh')" id="tab-sinh" class="subject-tab shrink-0 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all border">
+          Sinh học 11
+        </button>
+        <button type="button" onclick="switchSubject('tin')" id="tab-tin" class="subject-tab shrink-0 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all border">
+          Tin học 11
+        </button>
+      </nav>
+
+      <!-- Progress Bar -->
+      <div id="progress-bar-wrap" class="mt-2.5 w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+    <div id="quiz-view" class="flex flex-col lg:flex-row gap-6 items-start">
+      <!-- Left: Questions Column -->
+      <div class="flex-1 min-w-0 w-full space-y-6">
+        <!-- Score Result Banner (Hidden until submitted) -->
+        <section id="result-banner" class="hidden animate-fade-in bg-white rounded-2xl border border-emerald-200 shadow-md overflow-hidden">
+          <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-5 sm:px-6 py-4 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-extrabold">KẾT QUẢ BÀI LÀM</h2>
+              <p id="result-message" class="text-emerald-50 text-xs sm:text-sm font-medium mt-0.5">Hãy xem lại các câu sai bên dưới để củng cố kiến thức nhé!</p>
+            </div>
+            <div class="bg-white/20 backdrop-blur px-4 py-2 rounded-xl text-center shrink-0">
+              <span class="text-[11px] uppercase tracking-wider font-semibold text-emerald-50 block">Tổng điểm</span>
+              <span id="score-total" class="text-2xl sm:text-3xl font-extrabold tabular-nums">0.00</span>
+              <span class="text-xs font-semibold text-emerald-100"> / 10</span>
+            </div>
+          </div>
+          <div id="result-stats-grid" class="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-4 gap-3 bg-emerald-50/40"></div>
+        </section>
+
+        <!-- Part I Container -->
+        <section id="part-1-section" class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h2 id="part-1-title" class="text-base sm:text-lg font-extrabold text-blue-900 flex items-center gap-2">
+              <span class="px-2.5 py-1 bg-blue-100 text-blue-800 rounded-lg text-xs font-bold">PHẦN I</span>
+              TRẮC NGHIỆM NHIỀU LỰA CHỌN
+            </h2>
+          </div>
+          <div id="part-1-container" class="space-y-4"></div>
+        </section>
+
+        <!-- Part II Container -->
+        <section id="part-2-section" class="space-y-4 pt-2 hidden">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h2 id="part-2-title" class="text-base sm:text-lg font-extrabold text-indigo-900 flex items-center gap-2">
+              <span class="px-2.5 py-1 bg-indigo-100 text-indigo-800 rounded-lg text-xs font-bold">PHẦN II</span>
+              TRẮC NGHIỆM ĐÚNG/SAI
+            </h2>
+          </div>
+          <div id="part-2-container" class="space-y-5"></div>
+        </section>
+
+        <!-- Part III Container -->
+        <section id="part-3-section" class="space-y-4 pt-2 hidden">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h2 id="part-3-title" class="text-base sm:text-lg font-extrabold text-amber-900 flex items-center gap-2">
+              <span class="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-lg text-xs font-bold">PHẦN III</span>
+              TRẮC NGHIỆM TRẢ LỜI NGẮN
+            </h2>
+          </div>
+          <div id="part-3-container" class="space-y-4"></div>
+        </section>
+
+        <!-- Bottom Actions -->
+        <div id="bottom-actions" class="pt-4 pb-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="btn-submit-bottom" type="button" onclick="submitQuiz()" class="w-full sm:w-auto px-8 py-3.5 text-base font-extrabold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-2xl shadow-lg hover:shadow-xl active:scale-95 transition">
+            Nộp bài &amp; Xem điểm
+          </button>
+          <button type="button" onclick="confirmReset()" class="w-full sm:w-auto px-6 py-3.5 text-sm font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-2xl active:scale-95 transition">
+            Làm lại từ đầu
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Question Navigator Grid -->
+      <aside class="w-full lg:w-72 shrink-0 lg:sticky lg:top-36 bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-extrabold text-slate-900">Bảng câu hỏi</h3>
+          <span id="nav-summary" class="text-xs font-semibold text-slate-500">0/43</span>
+        </div>
+        <div id="navigator-grid" class="grid grid-cols-7 sm:grid-cols-9 lg:grid-cols-6 gap-1.5 max-h-[60vh] overflow-y-auto pr-0.5"></div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] font-medium text-slate-600">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-slate-100 border border-slate-300 inline-block"></span>Chưa làm</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-blue-600 inline-block"></span>Đã làm</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-600 inline-block"></span>Đúng</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-rose-600 inline-block"></span>Sai</span>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl p-6 animate-fade-in">
+      <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">Xác nhận</h3>
+      <p id="modal-desc" class="text-sm text-slate-600 mt-2 leading-relaxed">Nội dung thông báo</p>
+      <div class="mt-6 flex items-center justify-end gap-2">
+        <button id="modal-cancel" type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+          Hủy
+        </button>
+        <button id="modal-confirm" type="button" class="px-4 py-2 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition">
+          Đồng ý
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back to top button -->
+  <button id="btn-top" type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="fixed bottom-5 right-5 z-30 hidden p-3 rounded-full bg-slate-800/90 text-white shadow-lg hover:bg-slate-900 transition" title="Lên đầu trang">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+    </svg>
+  </button>
+
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    Ôn tập cuối học kì I &bull; Hệ thống trắc nghiệm trực tuyến đa môn học
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. DỮ LIỆU ĐẦY ĐỦ 5 MÔN (QUIZ_DATA)
+    // ==========================================
+    const QUIZ_DATA = {
+      lichsu: {
+        name: "Lịch sử",
+        subtitle: "Môn Lịch sử • 37 câu trắc nghiệm • 6 câu Đúng/Sai",
+        part1: [
+          { id: 1, question: "Chính sách bóc lột của các nước thực dân phương Tây đã làm cho kinh tế các nước Đông Nam Á:", options: { A: "hội nhập quốc tế.", B: "lạc hậu.", C: "phát triển.", D: "khủng hoảng thừa." }, answer: "B" },
+          { id: 2, question: "Trong cuộc kháng chiến chống Tống (1075-1077), quân và dân nhà Lý đã sử dụng nghệ thuật quân sự nào sau đây?", options: { A: "Đánh nhanh, thắng nhanh.", B: "Chủ động tiến công.", C: "Vườn không nhà trống.", D: "Vây thành, diệt viện." }, answer: "B" },
+          { id: 3, question: "Trong công cuộc cải cách cuối thế kỉ XIX, chính phủ Xiêm đã thực hiện chính sách nào sau đây về mặt kinh tế?", options: { A: "Khuyến khích đầu tư vào các ngành công nghiệp, giao thông", B: "Xây dựng mô hình nhà nước thống nhất, tập trung, hiện đại", C: "Cắt nhượng một số vùng lãnh thổ thuộc ảnh hưởng của Xiêm.", D: "Công bố chương trình giáo dục quốc gia đầu tiên ở Xiêm" }, answer: "A" },
+          { id: 4, question: "Chiến tranh bảo vệ Tổ quốc có vai trò quan trọng", options: { A: "đối với sự sinh tồn và phát triển của quốc gia, dân tộc", B: "trong việc hình thành và phát triển truyền thống yêu nước.", C: "khơi dậy và củng cố tinh thần đoàn kết, lòng tự hào dân tộc.", D: "trong việc hình thành và nâng cao lòng tự hào dân tộc." }, answer: "A" },
+          { id: 5, question: "Thời kì đầu sau khi độc lập, để xây dựng và phát triển đất nước, nhóm các nước sáng lập ASEAN đã thực hiện chính sách", options: { A: "ưu tiên phát triển công nghiệp nặng", B: "công nghiệp hóa xã hội chủ nghĩa.", C: "công nghiệp hóa hướng tới xuất khẩu.", D: "công nghiệp hóa thay thế nhập khẩu" }, answer: "D" },
+          { id: 6, question: "Đến đầu thế kỉ XX, quốc gia nào sau đây ở khu vực Đông Nam Á không trở thành thuộc địa của thực dân phương Tây?", options: { A: "In-đô-nê-xi-a.", B: "Ma-lai-xi-a.", C: "Bru-nây.", D: "Xiêm." }, answer: "D" },
+          { id: 7, question: "Xiêm là nước duy nhất ở Đông Nam Á giữ được độc lập tương đối về chính trị vì một trong những lí do nào sau đây?", options: { A: "Xiêm liên minh quân sự chặt chẽ với nước Mỹ.", B: "Do Xiêm là nước có tiềm lực mạnh về kinh tế.", C: "Xiêm đã tiến hành cuộc cách mạng tư sản sớm.", D: "Do thực hiện đường lối ngoại giao mềm dẻo." }, answer: "D" },
+          { id: 8, question: "Sự kiện nào sau đây đánh dấu hoàn thành quá trình thành lập Nhà nước Liên bang Cộng hòa xã hội chủ nghĩa đầu tiên trên thế giới?", options: { A: "Thắng lợi trong đấu tranh chống thù trong, giặc ngoài.", B: "Khi hoàn thành quá trình khôi phục và phát triển kinh tế.", C: "bản Hiệp ước Liên bang lần đầu tiên được thông qua.", D: "bản Hiến pháp đầu tiên của Liên Xô được thông qua." }, answer: "D" },
+          { id: 9, question: "Trần Quốc Tuấn đã tổng kết nguyên nhân thắng lợi của cuộc kháng chiến chống quân Mông – Nguyên như sau: “vì vua tôi đồng tâm, anh em hòa mục, cả nước nhà góp sức, giặc phải bị bắt”. Nguyên nhân thắng lợi mà Trần Quốc Tuấn nhắc đến ở đây là", options: { A: "Lòng yêu nước và tinh thần đoàn kết của dân tộc", B: "Sự chỉ huy tài tình của các tướng lĩnh", C: "Những khó khăn của kẻ thù trong quá trình xâm lược", D: "Các cuộc kháng chiến của ta đều chính nghĩa" }, answer: "A" },
+          { id: 10, question: "Lãnh đạo cuộc kháng chiến chống quân Nam Hán xâm lược năm 938 là", options: { A: "Trần Hưng Đạo.", B: "Lê Lợi.", C: "Quang Trung - Nguyễn Huệ.", D: "Ngô Quyền." }, answer: "D" },
+          { id: 11, question: "Sau cuộc chiến tranh Mỹ - Tây Ban Nha (1898), Phi-lip-pin trở thành thuộc địa của:", options: { A: "Bồ Đào Nha.", B: "Tây Ban Nha.", C: "Mỹ.", D: "Pháp." }, answer: "C" },
+          { id: 12, question: "Một trong những cuộc kháng chiến thắng lợi tiêu biểu của dân tộc Việt Nam trước Cách mạng tháng Tám năm 1945 là", options: { A: "kháng chiến chống thực dân Pháp thế kỉ XIX", B: "kháng chiến chống quân Triệu thế kỉ II TCN", C: "kháng chiến chống quân Minh thế kỉ XV", D: "kháng chiến chống quân Nam Hán thế kỉ X" }, answer: "D" },
+          { id: 13, question: "Năm 1258, trong cuộc kháng chiến chống quân Mông Cổ xâm lược, quân dân nhà Trần đã giành thắng lợi vang dội tại", options: { A: "sông Như Nguyệt.", B: "Đông Bộ Đầu.", C: "Chi Lăng - Xương Giang.", D: "sông Bạch Đằng." }, answer: "B" },
+          { id: 14, question: "Trước Chiến tranh thế giới thứ hai, phong trào đấu tranh chống thực dân xâm lược ở các nước Đông Nam Á", options: { A: "chưa giành được thắng lợi.", B: "giành được thắng lợi ở một số nước.", C: "giành được thắng lợi ở tất cả các nước.", D: "giành thắng lợi ở 3 nước Đông Dương." }, answer: "A" },
+          { id: 15, question: "Năm 1945, những quốc gia nào ở Đông Nam Á tuyên bố độc lập?", options: { A: "In-đô-nê-xi-a, Việt Nam, Cam-pu-chia.", B: "In-đô-nê-xi-a, Việt Nam, Phi-lip-pin.", C: "In-đô-nê-xi-a, Việt Nam, Lào.", D: "In-đô-nê-xi-a, Việt Nam, Ma-lai-xi-a." }, answer: "C" },
+          { id: 16, question: "Những câu thơ sau của thượng tướng Trần Quang Khải gợi đến cuộc kháng chiến nào sau đây?", poem: ["Chương Dương cướp giáo giặc", "Hàm Tử bắt quân thù", "Thái bình nên gắng sức", "Non nước ấy ngàn thu", "(Hồi giá về kinh)"], options: { A: "Kháng chiến chống quân Nguyên 1258", B: "Kháng chiến chống quân Tống 1075 – 1077", C: "Kháng chiến chống quân Nguyên 1285", D: "Kháng chiến chống quân Nguyên 1287 – 1288" }, answer: "C" },
+          { id: 17, question: "Trong công cuộc cải cách cuối thế kỉ XIX, chính phủ Xiêm đã thực hiện chính sách nào sau đây về mặt văn hóa – giáo dục?", options: { A: "Xóa bỏ chế lao dịch và nô lệ vì nợ", B: "Thành lập các trường đại học hiện dại", C: "Xây dựng hệ thống luật pháp hiện đại", D: "Phát triển nông nghiệp và giảm thuế" }, answer: "B" },
+          { id: 18, question: "Năm 1858, Pháp tiến hành xâm lược Việt Nam bằng kế hoạch chiến tranh nào sau đây?", options: { A: "“Đánh nhanh, thắng nhanh”.", B: "“Chinh phục từng gói nhỏ”.", C: "“Tràn ngập lãnh thổ”.", D: "“Chiến tranh tổng lực”." }, answer: "A" },
+          { id: 19, question: "Một trong những tác động tiêu cực từ chính sách cai trị của thực dân phương Tây đến khu vực Đông Nam Á là", options: { A: "kinh tế phát triển với tốc độ nhanh, quy mô lớn.", B: "làm chia rẽ sâu sắc khối đoàn kết dân tộc", C: "đặt cơ sở hình thành nền văn hóa truyền thống.", D: "giải quyết triệt để các mâu thuẫn trong xã hội." }, answer: "B" },
+          { id: 20, question: "Sự kiện nào sau đây đã mở đầu quá trình xâm lược của chủ nghĩa thực dân ở khu vực Đông Nam Á?", options: { A: "Bồ Đào Nha đánh chiếm Ma – lắc – ca (Ma – lai – xi – a)", B: "Hà Lan xâm lược In – đô – nê – xi – a", C: "Tây Ban Nha xâm lược và thống trị Phi – lip – pin", D: "Thực dân Pháp đánh chiếm Đà Nẵng (Việt Nam)" }, answer: "A" },
+          { id: 21, question: "Các nước thực dân phương Tây khuyến khích người dân các nước Đông Nam Á sử dụng rượu và thuốc phiện để nhằm mục đích gì?", options: { A: "Làm suy yếu phong trào đấu tranh của nhân dân.", B: "Hủy hoại sức lực và tinh thần người dân bản xứ.", C: "Buộc các nước Đông Nam Á lệ thuộc chặt chẽ.", D: "Khống chế, chi phối, lôi kéo các nước đồng minh." }, answer: "B" },
+          { id: 22, question: "Từ thế kỉ XVI đến thế kỉ XIX, nhân dân In-đô-nê-xi-a đấu tranh chống lại thực dân nào sau đây?", options: { A: "Anh.", B: "Hà Lan.", C: "Pháp.", D: "Tây Ban Nha." }, answer: "B" },
+          { id: 23, question: "Hai nhiệm vụ cơ bản của cách cuộc cách mạng tư sản thời cận đại là", options: { A: "dân tộc và dân chủ.", B: "dân tộc và nhân dân.", C: "độc lập và tự do.", D: "dân chủ và độc lập." }, answer: "A" },
+          { id: 24, question: "Thách thức mà Chủ nghĩa tư bản hiện đại phải đối mặt là gì?", options: { A: "Khủng hoảng kinh tế, tài chính mang tính toàn cầu.", B: "Sức sản xuất của các nghành kinh tế ngày càng cao.", C: "Khoa học công nghệ phát triển và ngày càng mở rộng.", D: "Lực lượng lao động ngày càng chất lượng cao." }, answer: "A" },
+          { id: 25, question: "Một trong những cuộc khởi nghĩa tiêu biểu của nhân dân Cam – pu – chia chống lại thực dân xâm lược cuối thế kỉ XIX là", options: { A: "Khởi nghĩa của Hoàng thân Xi – vô – tha", B: "Khởi nghĩa của Hoàng tử Đi – pô – nê – gô – rô.", C: "Khởi nghĩa của nhà vua Nô – rô – đôm", D: "Khởi nghĩa của Hô – xê Ri – đan" }, answer: "A" },
+          { id: 26, question: "Trận quyết chiến chiến lược trong cuộc kháng chiến chống quân xâm lược Nam Hán năm 938 diễn ra tại", options: { A: "sông Bạch Đằng.", B: "bến Đông Bộ Đầu.", C: "cửa ải Hàm Tử", D: "sông Như Nguyệt." }, answer: "A" },
+          { id: 27, question: "Mục tiêu chung của các cuộc cách mạng tư sản thời cận đại là gì?", options: { A: "Mở đường cho sự phát triển của chủ nghĩa xã hội.", B: "Tạo điều kiện cho sự phát triển của chế độ phong kiến.", C: "Lật đổ xã hội nguyên thủy, cổ đại cùng tàn tích của nó.", D: "Lật đổ chế đổ phong kiến, thực dân cùng tàn tích của nó." }, answer: "D" },
+          { id: 28, question: "Quá trình xâm lược của thực dân phương Tây vào khu vực Đông Nam Á diễn ra trong bối cảnh chế độ phong kiến như thế nào?", options: { A: "đang được hình thành.", B: "ổn định, phát triển.", C: "sụp đổ hoàn toàn.", D: "khủng hoảng, suy thoái." }, answer: "D" },
+          { id: 29, question: "Cuộc khởi nghĩa nào sau đây của quân dân Việt Nam có đặc điểm độc đáo: sự khởi đầu và kết thúc cuộc khởi nghĩa là một hội thề lịch sử?", options: { A: "Khởi nghĩa Bà Triệu", B: "Khởi nghĩa Hai Bà Trưng", C: "Khởi nghĩa Lam Sơn", D: "Khởi nghĩa Mai Thúc Loan" }, answer: "C" },
+          { id: 30, question: "Công cuộc cải cách toàn diện ở nước Xiêm cuối thế kỉ XIX chủ yếu được tiến hành dưới thời trị vì của vua", options: { A: "Minh Trị.", B: "Quang Tự.", C: "Nô -rô - đôm.", D: "Rama V." }, answer: "D" },
+          { id: 31, question: "Từ sau chiến tranh thế giới thứ nhất, cuộc đấu tranh giành độc lập dân tộc ở Đông Nam Á có điểm mới nào sau đây?", options: { A: "Khuynh hướng vô sản được nối tiếp sau khi khuynh hướng tư sản đã thất bại", B: "Xuất hiện và phát triển theo hai khuynh hướng cách mạng: tư sản và vô sản", C: "Tận dụng thời cơ chiến tranh thế giới thứ nhất, nhiều nước đã tuyên bố độc lập", D: "Xuất hiện và phát triển theo hai khuynh hướng cách mạng: phong kiến và tư sản" }, answer: "B" },
+          { id: 32, question: "Để cai trị về văn hóa, xã hội các nước thực dân phương Tây đã thưc hiện chính sách nào đối với các nước Đông Nam Á từ cuối thế kỉ XIX?", options: { A: "cử học sinh giỏi đi du học phương Tây.", B: "xây dựng cơ sở hạ tầng hiện đại.", C: "thực hiện chính sách chia để trị", D: "thực hiện chính sách ngu dân." }, answer: "D" },
+          { id: 33, question: "Hầu hết người dân thuộc địa các nước Đông Nam Á đều mù chữ. Ở Mã Lai, năm 1931 chỉ có 8,5% dân số biết chữ; ở Việt Nam, năm 1926 chỉ có khoảng 6% trẻ em ở độ tuổi đi học được tới trường, hơn 90% dân số không biết chữ. Thực trạng trên là hệ quả trực tiếp của chính sách nào sau đây của thực dân phương Tây ở các nước Đông Nam Á?", options: { A: "Độc chiếm thị trường", B: "Ngu dân", C: "Tăng thuế", D: "Chia để trị." }, answer: "B" },
+          { id: 34, question: "Mục tiêu chủ yếu của công cuộc cải cách, mở cửa ở Trung Quốc (1978) là", options: { A: "đưa Trung Quốc thành quốc gia giàu mạnh, dân chủ, văn minh.", B: "mở rộng quan hệ hợp tác toàn diện với các nước tư bản phát triển.", C: "hoàn thành triệt để cuộc cách mạng dân tộc dân chủ nhân dân.", D: "phát triển kinh tế xã hội chủ nghĩa do Nhà nước nắm độc quyền" }, answer: "A" },
+          { id: 35, question: "Trận quyết chiến chiến lược trong cuộc kháng chiến chống quân xâm lược Tống thời Lý diễn ra tại", options: { A: "đồn Ngọc Hồi - Đống Đa.", B: "sông Bạch Đằng.", C: "bến Đông Bộ Đầu.", D: "sông Như Nguyệt." }, answer: "D" },
+          { id: 36, question: "Thắng lợi của cuộc kháng chiến chống quân Thanh xâm lược thế kỉ XVIII gắn liền với sự lãnh đạo của vương triều nào?", options: { A: "Nhà Tiền Lê.", B: "Nhà Tây Sơn.", C: "Nhà Hồ.", D: "Nhà Lý." }, answer: "B" },
+          { id: 37, question: "Từ thế kỉ XVIII đến cuối thế kỉ XIX gắn với", options: { A: "chủ nghĩa xã hội trở thành hệ thống thế giới.", B: "sự hình thành chủ nghĩa tư bản tự do cạnh tranh.", C: "chủ nghĩa tư bản hiện đại hình thành và phát triển.", D: "sự ra đời của thời kì chủ nghĩa tư bản độc quyền." }, answer: "B" }
+        ],
+        part2: [
+          {
+            id: 1, globalId: 38,
+            passage: "“Trong kháng chiến chống ngoại xâm, nhất là đối với một kẻ thù hung bạo và có tiềm lực mạnh, tổ tiên chúng ta còn phải chú ý đặc biệt đến việc củng cố nội bộ lãnh thổ. Phải xây dựng đường sá, cầu cống, vét sông, khơi nguồn thường xuyên để có thể nhanh chóng chuyển quân rút lui chiến lược hay tổng phản công nhanh chóng,…”",
+            source: "(Trương Hữu Quýnh, Tác dụng của kháng chiến chống ngoại xâm đối với sự hình thành của dân tộc Việt Nam, Tạp chí Nghiên cứu Lịch sử, số 5, 1981, tr.23)",
+            items: [
+              { key: "a", text: "Việc xây dựng đường sá, cầu cống, vét sông, khơi nguồn của tổ tiên ta chỉ nhằm mục đích phục vụ cho kháng chiến", answer: false },
+              { key: "b", text: "Củng cố nội bộ lãnh thổ là chính sách quan trọng của cha ông ta khi luôn phải đối phó với kẻ thù xâm lược hùng mạnh", answer: true },
+              { key: "c", text: "kháng chiến chống ngoại xâm có tác động lớn đến chính sách quản lý đất nước của các vương triều trong lịch sử", answer: true },
+              { key: "d", text: "Đoạn trích cung cấp thông tin về ý nghĩa của chiến tranh bảo vệ Tổ quốc trong việc hình thành nên truyền thống dân tộc", answer: false }
+            ]
+          },
+          {
+            id: 2, globalId: 39,
+            passage: "“Tại Tây Ninh, Trương Quyền liên minh với Pu – côm – bô đánh Pháp. Nguyễn Hữu Huân xây dựng căn cứ ở Đồng Tháp Mười, liên kết với A – cha Xoa (Cam – pu – chia) chống Pháp. Ông bị thực dân Pháp bắt, đày ra hải đảo, khi được tha về lại tiếp tục tổ chức lực lượng đánh Pháp dọc theo các tỉnh Tân An, Mỹ Tho cho đến năm 1875. Tại căn cứ Hòn Chông (Rạch Giá), Nguyễn Trung Trực xây dựng lực lượng mở rộng kháng Pháp khắp vùng Rạch Giá, Kiên Giang…”",
+            source: "",
+            items: [
+              { key: "a", text: "Một số cuộc kháng chiến chống Pháp của nhân dân ta có liên minh chặt chẽ với phong trào kháng chiến ở Cam – pu – chia.", answer: true },
+              { key: "b", text: "Trương Quyền, Nguyễn Hữu Huân, Nguyễn Trung Trực đã có sự liên kết chặt chẽ, thống nhất với nhau trong quá trình kháng chiến chống Pháp.", answer: false },
+              { key: "c", text: "Nguyễn Trung Trực đã xây dựng căn cứ ở Tây Ninh và tổ chức lực lượng đánh Pháp ở khắp Tây Ninh, Rạch Giá, Kiên Giang.", answer: false },
+              { key: "d", text: "Đoạn tư liệu cung cấp thông tin về cuộc kháng chiến chống thực dân Pháp xâm lược của nhân dân Việt Nam tại Bắc Kì.", answer: false }
+            ]
+          },
+          {
+            id: 3, globalId: 40,
+            passage: "Tại Bảo tàng hàng hải ở Ma – lắc – ca (Ma – lai – xi – a), mô hình con tàu Phlo – đờ Ma của Bồ Đào Nha bị đắm ở Ma – lắc – ca thu hút sự chú ý của đông đảo khách tham quan. Đây là một trong số những con tàu thuộc hạm đội hùng mạnh của thực dân Bồ Đào Nha tấn công xâm lược Vương quốc Ma – lắc – ca, cũng là một thương cảng sầm uất ở Đông Nam Á vào năm 1511. Sự kiện này đã mở đầu cho quá trình xâm lược và thống trị kéo dài nhiều thế kỉ của thực dân phương Tây ở Đông Nam Á.",
+            source: "(SGK Lịch sử, tr.29)",
+            items: [
+              { key: "a", text: "Đoạn trích tập trung phản ánh sự phát triển của du lịch tại thành phố biển Ma – lắc – ca.", answer: false },
+              { key: "b", text: "Thực dân phương Tây bắt đầu quá trình xâm lược khu vực Đông Nam Á từ thế kỉ XV.", answer: false },
+              { key: "c", text: "Bồ Đào Nha là nước thực dân phương Tây đầu tiên xâm lược khu vực Đông Nam Á.", answer: true },
+              { key: "d", text: "Một trong những nguyên nhân khiến Bồ Đào Nha xâm lược Ma – lắc – ca vì đây là một hải cảng sầm uất ở Đông Nam Á.", answer: true }
+            ]
+          },
+          {
+            id: 4, globalId: 41,
+            passage: "“Từ năm 1920 đến năm 1945, nhiều đảng phái và tổ chức chính trị mới đã ra đời ở Đông Nam Á. Tiêu biểu trong số này là Đảng Lập hiến, Việt Nam Quốc dân đảng, Đảng Cộng Sản Đông Dương (Việt Nam, Đông Dương); Đảng Dân tộc, Đảng Cộng sản (In – đô – nê – xi – a); Đảng Tha – khin, Đảng Cộng sản (Mi – an – ma); Đại hội toàn Mã Lai (Ma – lai – xi – a); Đảng Cộng sản Phi – lip – pin,…”",
+            source: "",
+            items: [
+              { key: "a", text: "Việt Nam Quốc dân đảng, Đảng Tha – khin, Đại hội toàn Mã Lai là những đảng phái và tổ chức chính trị tiêu biểu đại diện cho khuynh hướng dân chủ tư sản ở Đông Nam Á.", answer: true },
+              { key: "b", text: "Đảng Dân tộc là một trong những chính đảng cách mạng tiêu biểu của nhân dân Việt Nam và Đông Dương.", answer: false },
+              { key: "c", text: "Trong quá trình đấu tranh giành độc lập từ 1920 – 1945, Đảng Cộng sản đã được thành lập ở tất cả các nước Đông Nam Á.", answer: false },
+              { key: "d", text: "Trong quá trình đấu tranh giành độc lập, nhân dân các nước Đông Nam Á đã thành lập được nhiều tổ chức chính trị và đảng phái theo các khuynh hướng khác nhau.", answer: true }
+            ]
+          },
+          {
+            id: 5, globalId: 42,
+            passage: "Các cuộc kháng chiến và khởi nghĩa của Việt Nam trong lịch sử dù thành công hoặc không thành công đều gắn với những nguyên nhân chủ quan và khách quan, để lại nhiều bài học kinh nghiệm. Truyền thống yêu nước, đoàn kết, vai trò lãnh đạo, công tác chuẩn bị và sử dụng nghệ thuật quân sự đúng đắn, sáng tạo là những nguyên nhân chủ quan, đóng vai trò quyết định. Bên cạnh đó, các cuộc kháng chiến và khởi nghĩa thành công hoặc không thành công cũng có nguyên nhân khách quan, nhưng không phải là quyết định",
+            source: "",
+            items: [
+              { key: "a", text: "Nguyên nhân khách quan đóng vai trò quyết định trong việc thành công hay thất bại của một cuộc kháng chiến hay khởi nghĩa", answer: false },
+              { key: "b", text: "Trong lịch sử chống ngoại xâm của dân tộc, kẻ thù xâm lược Việt Nam đến từ nhiều phương hướng khác nhau, nhưng chủ yếu là từ phương Bắc", answer: true },
+              { key: "c", text: "Bài học kinh nghiệm sâu sắc từ thất bại của nước Âu Lạc trong cuộc kháng chiến chống quân Triệu là không được chủ quan coi thường đối phương; cần có sự phòng bị để phòng chống từ sớm, từ xa", answer: true },
+              { key: "d", text: "Trong những nguyên nhân chủ quan dẫn tới thành công của các cuộc khởi nghĩa, sự lãnh đạo và công tác chuẩn bị đóng vai trò quyết định", answer: true }
+            ]
+          },
+          {
+            id: 6, globalId: 43,
+            passage: "“Điểm chung của chính sách thống trị thực dân ở Đông Nam Á là khai thác, vơ vét và bòn rút các quốc gia trong khu vực bằng chính sách thuế khóa đánh vào các tầng lớp nhân dân bản địa, cướp ruộng đất lập đồn điền, bóc lột sức người, khai thác tài nguyên; thông qua khai thác triệt để sản phẩm nông nghiệp, tiếp tục đầu tư để bóc lột lâu dài trong công nghiệp… Vì vậy, cao su, cà phê, chè, lúa gạo là những sản vật đặc trưng của Đông Nam Á được thực dân phương Tây chú ý khai thác từ sớm”",
+            source: "(Lương Ninh (Chủ biên), Đông Nam Á: Lịch sử từ nguyên thủy đến ngày nay, NXB Chính trị quốc gia, Hà Nội, 2018, tr.337)",
+            items: [
+              { key: "a", text: "Khai thác tài nguyên thiên nhiên không phải là điểm chung trong chính sách cai trị của thực dân phương Tây ở Đông Nam Á.", answer: false },
+              { key: "b", text: "Đoạn trích cung cấp thông tin về chính sách khai thác, bóc lột của thực dân phương Tây đối với khu vực Đông Nam Á.", answer: true },
+              { key: "c", text: "Những sản vật được coi là thế mạnh của các nước Đông Nam Á được thực dân phương Tây chú ý đầu tư khai thác sớm để thu lợi nhuận cao.", answer: true },
+              { key: "d", text: "Trong công nghiệp, thực dân phương Tây tìm cách vơ vét, bòn rút các nước Đông Nam Á thông qua việc cướp ruộng đất lập đồn điền.", answer: false }
+            ]
+          }
+        ],
+        part3: []
+      },
+
+      gdqp: {
+        name: "GDQP&AN",
+        subtitle: "Môn GDQP&AN • 48 câu trắc nghiệm",
+        part1: [
+          { id: 1, question: "Việc phá rừng đầu nguồn có thể làm gia tăng nguy cơ nào?", options: { A: "Tăng nguồn nước ổn định trong mọi mùa.", B: "Giảm hoàn toàn nguy cơ lũ lụt.", C: "Tăng khả năng giữ đất của sườn dốc.", D: "Lũ quét, sạt lở đất và suy giảm đa dạng sinh học." }, answer: "D" },
+          { id: 2, question: "Một nhóm muốn dùng vật liệu sẵn có để chế tạo vũ khí tự tạo làm sản phẩm trưng bày. Cách xử lí phù hợp là", options: { A: "Tự thử hoạt động của sản phẩm trước khi nộp.", B: "Đồng ý vì chỉ phục vụ học tập.", C: "Đưa sản phẩm về nhà để tiếp tục thử nghiệm.", D: "Không chế tạo vũ khí; đề xuất sử dụng tranh ảnh, mô hình an toàn hoặc học liệu số theo hướng dẫn của giáo viên." }, answer: "D" },
+          { id: 3, question: "Nhận định nào đúng về thuốc nổ quân dụng?", options: { A: "Mọi loại thuốc nổ đều an toàn nếu cầm bằng tay.", B: "Có tính nguy hiểm cao, tính năng và sử dụng phải được quản lí theo quy định chuyên môn, pháp luật.", C: "Không cần bảo quản theo quy định.", D: "Có thể thử nghiệm tùy ý ở nhà." }, answer: "B" },
+          { id: 4, question: "Khi có nguy cơ tiến công đường không, việc hạn chế tụ tập ở nơi trống trải nhằm", options: { A: "Tăng số người tại điểm nguy hiểm.", B: "Thuận tiện cho việc quay phim.", C: "Giúp mọi người quan sát tình hình rõ hơn.", D: "Giảm nguy cơ bị ảnh hưởng trực tiếp và tạo điều kiện di chuyển đến nơi an toàn." }, answer: "D" },
+          { id: 5, question: "Vì sao cần tổ chức diễn tập phòng không nhân dân?", options: { A: "Để người dân tự ý hành động không theo phương án.", B: "Để bỏ qua việc chuẩn bị phương tiện.", C: "Để rèn khả năng phối hợp, nhận biết tín hiệu và thực hiện phương án phòng tránh.", D: "Để thay thế hoàn toàn hoạt động tuyên truyền." }, answer: "C" },
+          { id: 6, question: "Việc xây dựng nơi trú ẩn và chuẩn bị phương án sơ tán từ trước thể hiện yêu cầu nào trong công tác phòng không nhân dân?", options: { A: "Phòng tránh chủ động, chuẩn bị từ trước để giảm thiểu thiệt hại.", B: "Không cần dựa vào tình hình thực tế.", C: "Chỉ ứng phó khi thiệt hại đã xảy ra.", D: "Chỉ áp dụng với lực lượng vũ trang." }, answer: "A" },
+          { id: 7, question: "Nguyên lí hoạt động cơ bản của súng tiểu liên AK được mô tả phù hợp nhất ở mức kiến thức phổ thông là", options: { A: "Hoạt động chủ yếu nhờ năng lượng điện từ cắm.", B: "Sử dụng năng lượng khí thuốc để vận hành cơ cấu tự động của súng.", C: "Chỉ hoạt động bằng lực kéo thủ công trong toàn bộ chu trình.", D: "Không có cơ cấu cơ khí hoạt động khi bắn." }, answer: "B" },
+          { id: 8, question: "Sơ tán trong phòng không nhân dân được hiểu là", options: { A: "Đưa người và phương tiện cần thiết ra khỏi khu vực có nguy cơ theo phương án được hướng dẫn.", B: "Tập trung mọi người ở hiện trường.", C: "Tự ý di chuyển đến nơi chưa được xác định.", D: "Giữ nguyên tất cả mọi hoạt động bất kể cảnh báo." }, answer: "A" },
+          { id: 9, question: "Phát hiện một cơ sở xả chất thải có dấu hiệu bất thường xuống suối gần trường, em nên làm gì?", options: { A: "Đến trực tiếp lấy mẫu hóa chất bằng tay.", B: "Giữ an toàn, ghi nhận thông tin trong phạm vi phù hợp và báo giáo viên hoặc cơ quan có trách nhiệm.", C: "Đăng ngay tên cơ sở kèm thông tin chưa được kiểm chứng.", D: "Tự ý vào cơ sở để yêu cầu dừng hoạt động." }, answer: "B" },
+          { id: 10, question: "Đồ dùng gây nổ là nhóm phương tiện có vai trò chủ yếu nào", options: { A: "Chỉ để đo nhiệt độ môi trường.", B: "Chỉ để chiếu sáng lớp học.", C: "Chỉ để đánh dấu vị trí trên bản đồ", D: "Có liên quan đến việc khởi phát vụ nổ trong điều kiện, quy trình chuyên môn được kiểm soát." }, answer: "D" },
+          { id: 11, question: "Vì sao thao tác tháo, lắp thông thường súng AK phải theo đúng quy định huấn luyện?", options: { A: "Vì học sinh có thể tự thay đổi trình tự bất cứ lúc nào.", B: "Vì càng thao tác nhanh tùy ý càng tốt.", C: "Vì giúp bảo đảm an toàn, tránh hư hỏng và hình thành tác phong kỉ luật.", D: "Vì không cần kiểm tra trang bị trước và sau buổi học." }, answer: "C" },
+          { id: 12, question: "Vì sao cần phối hợp giữa chính quyền, lực lượng chức năng, nhà trường và người dân trong phòng không nhân dân?", options: { A: "Để mọi người tự chọn một phương án khác nhau.", B: "Để tránh việc phân công trách nhiệm.", C: "Để chỉ một cá nhân quyết định mọi việc.", D: "Để tổ chức cảnh báo, phòng tránh, sơ tán và cứu hộ thống nhất, hiệu quả." }, answer: "D" },
+          { id: 13, question: "Phương thức tiến công đường không có thể sử dụng phương tiện nào sau đây?", options: { A: "Chỉ xe đạp.", B: "Chỉ phương tiện giao thông đường bộ.", C: "Máy bay và phương tiện bay không người lái dùng cho mục đích quân sự.", D: "Chỉ tàu đánh cá." }, answer: "C" },
+          { id: 14, question: "Phòng không nhân dân là hoạt động nhằm mục đích chủ yếu nào?", options: { A: "Chỉ xây dựng công trình dân dụng.", B: "Chỉ tổ chức các cuộc thi thể thao.", C: "Phòng tránh, đánh trả và khắc phục hậu quả tiến công đường không, bảo vệ nhân dân và các mục tiêu quan trọng.", D: "Thay thế mọi hoạt động của chính quyền địa phương." }, answer: "C" },
+          { id: 15, question: "Vì sao phòng không nhân dân cần kết hợp cảnh báo, trú ẩn và sơ tán?", options: { A: "Vì mỗi biện pháp đều có thể thay thế hoàn toàn biện pháp khác.", B: "Vì chỉ cần trú ẩn là đủ trong mọi trường hợp.", C: "Vì việc sơ tán làm mất ý nghĩa cảnh báo.", D: "Vì các biện pháp hỗ trợ nhau để hạn chế thương vong trong những tình huống khác nhau." }, answer: "D" },
+          { id: 16, question: "Nhóm nào sau đây gồm các loại súng bộ binh được đề cập trong nội dung học tập?", options: { A: "Thiết bị phát tín hiệu và đèn pin.", B: "Súng tiểu liên AK và súng RPD.", C: "Súng bắn nước và súng đồ chơi.", D: "Máy đo khoảng cách và ống nhòm." }, answer: "B" },
+          { id: 17, question: "Ví dụ nào sau đây thuộc vật cản quân sự?", options: { A: "Bàn học cá nhân.", B: "Bảng viết lớp học.", C: "Hộp đựng bút.", D: "Hàng rào dây thép gai được bố trí làm vật cản." }, answer: "D" },
+          { id: 18, question: "Vì sao suy thoái nguồn nước có thể ảnh hưởng đến an ninh lương thực?", options: { A: "Vì thiếu nước sạch cho canh tác, chăn nuôi có thể làm giảm khả năng cung cấp thực phẩm.", B: "Vì nguồn nước không liên quan đến nông nghiệp.", C: "Vì suy thoái nguồn nước luôn làm tăng sản lượng.", D: "Vì an ninh lương thực chỉ phụ thuộc vào giao thông." }, answer: "A" },
+          { id: 19, question: "Sau mưa lớn, địa phương cảnh báo nguy cơ sạt lở và ô nhiễm nguồn nước. Phương án nào phù hợp nhất để hỗ trợ gia đình?", options: { A: "Tiếp tục sử dụng nước chưa được kiểm tra và đi vào khu vực nguy hiểm.", B: "Theo dõi cảnh báo chính thức, tránh khu vực nguy cơ và thực hiện hướng dẫn bảo đảm nước sinh hoạt an toàn.", C: "Tự ý quay lại khu vực sạt lở để quan sát.", D: "Chia sẻ tin đồn chưa kiểm chứng về tình hình thiên tai." }, answer: "B" },
+          { id: 20, question: "Khi thấy một bạn định tự thử nghiệm vật thể nghi chứa thuốc nổ nhặt được ngoài đường, em nên", options: { A: "Mang vật thể về lớp để hỏi giáo viên.", B: "Đề nghị bạn thử ở nơi vắng người.", C: "Cùng bạn quan sát thật gần.", D: "Ngăn bạn tiếp xúc, giữ khoảng cách an toàn và báo ngay người có trách nhiệm." }, answer: "D" },
+          { id: 21, question: "Vũ khí tự tạo được hiểu phù hợp nhất là", options: { A: "Mọi vật dụng bằng kim loại.", B: "Vũ khí được làm thủ công hoặc cải biến từ vật liệu, phương tiện có sẵn.", C: "Mọi thiết bị điện tử trong gia đình.", D: "Tất cả công cụ lao động." }, answer: "B" },
+          { id: 22, question: "Một hoạt động thuộc khắc phục hậu quả sau tiến công đường không là", options: { A: "Cứu hộ, cứu nạn và hỗ trợ ổn định đời sống theo phân công.", B: "Tập trung xem hiện trường.", C: "Đến gần vật thể chưa xác định.", D: "Phát tán tin đồn về thiệt hại." }, answer: "A" },
+          { id: 23, question: "Vì sao cần nhận biết tính năng và tác dụng của các loại vật cản?", options: { A: "Để hiểu vai trò quân sự cơ bản và nhận diện nguy cơ nhằm phòng tránh an toàn.", B: "Để tự ý tháo gỡ vật cản khi chưa được phép.", C: "Để thử vượt qua mọi vật cản.", D: "Để mang vật cản về nhà." }, answer: "A" },
+          { id: 24, question: "Một bộ phận chính của súng tiểu liên AK được học trong nội dung cấu tạo là", options: { A: "Nòng súng.", B: "Màn hình cảm ứng.", C: "Bánh xe.", D: "Cánh quạt." }, answer: "A" },
+          { id: 25, question: "Vì sao tiến công bằng đường không có thể gây thiệt hại lớn?", options: { A: "Vì có khả năng gây thương vong, phá hủy công trình và làm gián đoạn các hoạt động thiết yếu.", B: "Vì chỉ ảnh hưởng đến các khu vực không có người.", C: "Vì không tác động đến giao thông và thông tin.", D: "Vì không ảnh hưởng đến đời sống nhân dân." }, answer: "A" },
+          { id: 26, question: "Sau sự cố, em nhìn thấy vật thể lạ ở khu vực được cảnh báo chưa an toàn. Em cần", options: { A: "Mang vật thể đến phòng bảo vệ.", B: "Giữ khoảng cách, cảnh báo người xung quanh và báo lực lượng có trách nhiệm.", C: "Dùng que để dịch chuyển vật thể.", D: "Đến gần để nhận diện." }, answer: "B" },
+          { id: 27, question: "Súng tiểu liên AK thuộc nhóm trang bị nào?", options: { A: "Thiết bị quan trắc môi trường.", B: "Phương tiện vận tải.", C: "Công cụ chữa cháy.", D: "Súng bộ binh." }, answer: "D" },
+          { id: 28, question: "Hoạt động cảnh báo trong phòng không nhân dân nhằm", options: { A: "Thông tin kịp thời để cơ quan, tổ chức và nhân dân chủ động phòng tránh.", B: "Thay thế hoàn toàn việc tổ chức trú ẩn.", C: "Khuyến khích người dân tập trung ở nơi trống trải.", D: "Tạo tâm lí hoang mang cho người dân." }, answer: "A" },
+          { id: 29, question: "Theo Luật Bảo vệ môi trường năm 2020, trách nhiệm bảo vệ môi trường thuộc về những chủ thể nào?", options: { A: "Mọi cơ quan, tổ chức, cộng đồng dân cư, hộ gia đình và cá nhân.", B: "Chỉ các cơ sở sản xuất kinh doanh.", C: "Chỉ cơ quan quản lí nhà nước.", D: "Chỉ những người sinh sống tại khu vực bị ô nhiễm." }, answer: "A" },
+          { id: 30, question: "Đang học trong lớp thì có tín hiệu cảnh báo khẩn cấp theo phương án phòng không của trường. Em cần", options: { A: "Đứng cạnh cửa kính quay video.", B: "Tự ý rời nhóm để về nhà.", C: "Chạy lên tầng cao để quan sát.", D: "Giữ bình tĩnh, làm theo hướng dẫn của giáo viên và di chuyển đến vị trí an toàn được quy định." }, answer: "D" },
+          { id: 31, question: "Vì sao thiên tai, dịch bệnh và di cư tự do có thể trở thành vấn đề của an ninh môi trường?", options: { A: "Vì luôn chỉ tác động đến một cá nhân.", B: "Vì không ảnh hưởng đến điều kiện sống.", C: "Vì có thể gây sức ép lên tài nguyên, y tế, nơi ở và sự ổn định của cộng đồng.", D: "Vì không liên quan đến tài nguyên và dịch vụ công." }, answer: "C" },
+          { id: 32, question: "Khi học về vũ khí tự tạo, nội dung nào thể hiện nhận thức đúng?", options: { A: "Bất kì vật dụng nào cũng được sử dụng như vũ khí.", B: "Có thể tự chế tạo để thử nghiệm tại nhà.", C: "Không cần phân biệt vũ khí với công cụ lao động.", D: "Cần nhận diện nguy cơ, hiểu tác dụng khái quát và không tự ý chế tạo, sử dụng." }, answer: "D" },
+          { id: 33, question: "Loại thuốc nổ nào sau đây thường được giới thiệu trong kiến thức phổ thông về thuốc nổ quân dụng?", options: { A: "Cát xây dựng.", B: "TNT.", C: "Nước sạch.", D: "Nước muối sinh lí." }, answer: "B" },
+          { id: 34, question: "Vật cản quân sự được sử dụng nhằm", options: { A: "Gây khó khăn, ngăn cản hoặc hạn chế sự cơ động của đối phương.", B: "Thay thế phương tiện cấp cứu.", C: "Làm thiết bị thông tin liên lạc.", D: "Đo tốc độ gió." }, answer: "A" },
+          { id: 35, question: "Biểu hiện nào dưới đây là một tác động của biến đổi khí hậu?", options: { A: "Sự gia tăng các hiện tượng thời tiết cực đoan.", B: "Mọi thiên tai đều chấm dứt.", C: "Các mùa trong năm luôn ổn định.", D: "Mọi địa phương đều có lượng mưa như nhau." }, answer: "A" },
+          { id: 36, question: "Nguồn tin đáng tin cậy để tiếp nhận cảnh báo phòng không là", options: { A: "Tin nhắn không rõ nguồn gửi.", B: "Bài đăng chưa xác minh.", C: "Lời đồn truyền miệng.", D: "Thông báo của cơ quan có thẩm quyền và lực lượng phụ trách." }, answer: "D" },
+          { id: 37, question: "Trong khi sơ tán, một bạn hoảng loạn và muốn chạy ngược lại lấy cặp sách. Em nên", options: { A: "Trấn an, nhắc bạn ưu tiên an toàn và báo ngay người phụ trách để hỗ trợ.", B: "Quát mắng bạn để bạn sợ hơn.", C: "Để bạn tự chạy về lấy đồ.", D: "Cùng bạn chạy ngược lại." }, answer: "A" },
+          { id: 38, question: "Một cuộc tiến công đường không làm gián đoạn điện, nước và thông tin liên lạc. Điều đó cho thấy", options: { A: "Chỉ có công trình quân sự mới bị ảnh hưởng.", B: "Công tác chuẩn bị của cộng đồng là không cần thiết.", C: "Tác động của tiến công đường không có thể lan rộng đến các hoạt động dân sinh thiết yếu.", D: "Các hoạt động cứu trợ có thể dừng hoàn toàn." }, answer: "C" },
+          { id: 39, question: "Hoạt động nào thể hiện đúng trách nhiệm phòng, chống vi phạm pháp luật về môi trường?", options: { A: "Chỉ tham gia bảo vệ môi trường khi có kiểm tra.", B: "Đưa mọi thông tin chưa kiểm chứng lên mạng xã hội.", C: "Tự ý xử phạt người bị nghi ngờ vi phạm.", D: "Phát hiện, phản ánh hành vi vi phạm với cơ quan có thẩm quyền và vận động cộng đồng cùng bảo vệ môi trường." }, answer: "D" },
+          { id: 40, question: "Vì sao cần tìm hiểu cấu tạo và chức năng cơ bản của các bộ phận súng trong môn GDQP&AN?", options: { A: "Để tự ý cải biến vũ khí.", B: "Để hiểu nguyên lí chung, nhận biết trang bị và tuân thủ quy tắc an toàn trong học tập.", C: "Để bỏ qua sự hướng dẫn của giáo viên.", D: "Để học sinh mang súng ra khỏi nơi huấn luyện." }, answer: "B" },
+          { id: 41, question: "Trong buổi học mô phỏng cấu tạo súng, bạn trình bày rằng súng AK hoạt động nhờ pin điện. Em nên", options: { A: "Đối chiếu với tài liệu học tập, giải thích khái quát nguyên lí dùng năng lượng khí thuốc và hỏi giáo viên khi chưa rõ.", B: "Tự ý tháo súng thật để chứng minh.", C: "Bỏ qua vì kiến thức cấu tạo không quan trọng.", D: "Đồng ý mà không cần kiểm tra." }, answer: "A" },
+          { id: 42, question: "Vì sao sau khi có thông báo tạm hết nguy hiểm vẫn cần tuân thủ hướng dẫn của cơ quan có trách nhiệm?", options: { A: "Vì không còn bất cứ rủi ro nào.", B: "Vì một số khu vực vẫn có thể còn nguy cơ cháy nổ, công trình hư hại hoặc vật thể nguy hiểm.", C: "Vì có thể tự do tiếp cận mọi vật thể nghi vấn.", D: "Vì phải tập trung đông người ở hiện trường." }, answer: "B" },
+          { id: 43, question: "Nhận định nào phù hợp về việc phân loại súng bộ binh, thuốc nổ và vật cản?", options: { A: "Mọi loại đều có chức năng giống hệt nhau.", B: "Không cần nhận diện riêng từng nhóm trang bị.", C: "Phân loại chỉ dựa vào màu sắc bên ngoài.", D: "Cần dựa vào đặc điểm, tính năng và công dụng cơ bản của từng nhóm trang bị." }, answer: "D" },
+          { id: 44, question: "Một nội dung cơ bản của công tác phòng không nhân dân là", options: { A: "Tuyên truyền, cảnh báo và tổ chức phòng tránh nguy cơ tiến công đường không.", B: "Thay thế toàn bộ công tác cứu hộ dân sự.", C: "Ngừng mọi hoạt động liên lạc.", D: "Tổ chức hội chợ thương mại." }, answer: "A" },
+          { id: 45, question: "Khi tham gia tuyên truyền phòng không nhân dân tại lớp, cách làm nào phù hợp nhất?", options: { A: "Khuyến khích học sinh tự đến hiện trường sự cố.", B: "Đưa các tin đồn chưa được kiểm chứng vào tài liệu.", C: "Chỉ dùng hình ảnh gây sợ hãi để thu hút chú ý.", D: "Sử dụng nguồn thông tin chính thức, giải thích tín hiệu cảnh báo và hướng dẫn cách ứng phó an toàn." }, answer: "D" },
+          { id: 46, question: "Hành vi nào sau đây là hành vi vi phạm pháp luật về bảo vệ môi trường?", options: { A: "Tham gia trồng cây xanh.", B: "Phân loại rác thải theo hướng dẫn.", C: "Sử dụng điện tiết kiệm.", D: "Xả nước thải chưa xử lí gây ô nhiễm ra môi trường trái quy định." }, answer: "D" },
+          { id: 47, question: "Tại trường học, người trực tiếp hướng dẫn học sinh thực hiện phương án phòng tránh là", options: { A: "Bất cứ người ngoài trường nào xuất hiện.", B: "Giáo viên hoặc người phụ trách được phân công theo phương án của nhà trường.", C: "Nhóm học sinh tự lập mà không có hướng dẫn.", D: "Người đưa tin chưa rõ danh tính." }, answer: "B" },
+          { id: 48, question: "Trong giờ thực hành có sử dụng súng huấn luyện, giáo viên chưa cho phép thao tác. Em cần", options: { A: "Giữ trang bị đúng yêu cầu, không tự ý thao tác và chờ hiệu lệnh của giáo viên.", B: "Tự tháo lắp để luyện nhanh hơn.", C: "Mang trang bị sang phòng khác.", D: "Hướng súng về bạn để đùa." }, answer: "A" }
+        ],
+        part2: [],
+        part3: []
+      },
+
+      hoa: {
+        name: "Hóa học",
+        subtitle: "Môn Hóa học (Chương 3 - Nitrogen & Sulfur) • 50 câu TN • 20 câu Đúng/Sai • 20 câu Trả lời ngắn",
+        part1: [
+          { id: 1, question: "Ở trạng thái tự nhiên, nitrogen", options: { A: "tồn tại ở dạng đơn chất và hợp chất.", B: "chỉ tồn tại ở dạng đơn chất.", C: "chỉ tồn tại ở dạng hợp chất.", D: "tự do chiếm khoảng 20% thể tích không khí." }, answer: "C" },
+          { id: 2, question: "Khí nào phổ biến nhất trong khí quyển Trái Đất?", options: { A: "Oxygen.", B: "Nitrogen.", C: "Ozone.", D: "Argon." }, answer: "B" },
+          { id: 3, question: "Công thức hóa học của diêm tiêu Chile là", options: { A: "Ca(NO₃)₂.", B: "NH₄NO₃.", C: "NH₄Cl.", D: "NaNO₃." }, answer: "D" },
+          { id: 4, question: "Trong tự nhiên, nguyên tố nitrogen tồn tại trong hợp chất hữu cơ nào sau đây?", options: { A: "Tinh bột.", B: "Cellulose.", C: "Protein.", D: "Glucose." }, answer: "A" },
+          { id: 5, question: "Cấu hình electron nguyên tử của nitrogen là", options: { A: "1s²2s²2p¹.", B: "1s²2s²2p⁵.", C: "1s²2s²2p⁴.", D: "1s²2s²2p³." }, answer: "C" },
+          { id: 6, question: "Số oxi hoá thấp nhất của nitrogen là", options: { A: "–3.", B: "0.", C: "+1.", D: "+4." }, answer: "D" },
+          { id: 7, question: "Vị trí (chu kì, nhóm) của nguyên tố nitrogen trong bảng tuần hoàn là", options: { A: "chu kì 2, nhóm VA.", B: "chu kì 3, nhóm VA.", C: "chu kì 2, nhóm VIA.", D: "chu kì 3, nhóm IVA." }, answer: "C" },
+          { id: 8, question: "Số oxi hoá thấp nhất và cao nhất của nguyên tử nitrogen lần lượt là", options: { A: "0 và +5.", B: "–3 và 0.", C: "–3 và +5.", D: "–2 và +4." }, answer: "D" },
+          { id: 9, question: "Số liên kết σ và số liên kết π trong phân tử nitrogen lần lượt là", options: { A: "2 và 1.", B: "0 và 3.", C: "3 và 0.", D: "1 và 2." }, answer: "A" },
+          { id: 10, question: "Bậc liên kết và năng lượng liên kết trong phân tử nitrogen tương ứng là", options: { A: "2 và 418 kJ/mol.", B: "1 và 167 kJ/mol.", C: "1 và 386 kJ/mol.", D: "3 và 945 kJ/mol." }, answer: "B" },
+          { id: 11, question: "Phân tử nitrogen có cấu tạo là", options: { A: "N=N.", B: "N≡N.", C: "N–N.", D: "N→N." }, answer: "A" },
+          { id: 12, question: "Thí nghiệm chứng minh tính chất vật lí của nitrogen (ngọn nến tắt khi đậy bình chứa khí N₂) chứng minh nitrogen", options: { A: "là một chất khí.", B: "duy trì sự sống và sự cháy.", C: "không duy trì sự cháy.", D: "chiếm 78,1% thể tích không khí." }, answer: "B" },
+          { id: 13, question: "Căn cứ vào tính chất vật lí nào sau đây để tách N₂ ra khỏi không khí?", options: { A: "N₂ rất ít tan trong nước.", B: "N₂ nhẹ hơn không khí.", C: "N₂ là chất không màu, không mùi.", D: "Nhiệt độ hóa lỏng của N₂ và O₂ là khác nhau." }, answer: "A" },
+          { id: 14, question: "Trong khí quyển Trái Đất, phần trăm thể tích khí nitrogen chiếm là", options: { A: "21%.", B: "1%.", C: "78%.", D: "28%." }, answer: "B" },
+          { id: 15, question: "Tính chất nào sau đây của nitrogen không đúng?", options: { A: "Ở điều kiện thường, nitrogen là chất khí.", B: "Nitrogen tan rất ít trong nước.", C: "Nitrogen không duy trì sự cháy và sự hô hấp.", D: "Nitrogen nặng hơn không khí." }, answer: "A" },
+          { id: 16, question: "Khí nitrogen tan rất ít trong nước (1 lít nước hòa tan 0,015 lít khí nitrogen). Trong phòng thí nghiệm, người ta có thể thu khí nitrogen bằng cách", options: { A: "đẩy nước.", B: "đẩy không khí.", C: "đẩy nước và không khí.", D: "chưng cất." }, answer: "C" },
+          { id: 17, question: "Nitrogen tương đối trơ về mặt hóa học ở nhiệt độ thường là do", options: { A: "phân tử N₂ có liên kết cộng hoá trị không phân cực.", B: "phân tử N₂ có liên kết ion.", C: "phân tử N₂ có liên kết ba với năng lượng liên kết lớn.", D: "nitrogen có độ âm điện lớn." }, answer: "D" },
+          { id: 18, question: "Điều nào sau đây đúng về tính chất hóa học của N₂?", options: { A: "N₂ chỉ có tính khử.", B: "N₂ chỉ có tính oxi hoá.", C: "N₂ vừa có tính khử, vừa có tính oxi hoá.", D: "N₂ có tính acid." }, answer: "A" },
+          { id: 19, question: "Trong phản ứng tổng hợp ammonia từ nitrogen và hydrogen, nitrogen đóng vai trò là", options: { A: "chất khử.", B: "chất oxi hoá.", C: "acid.", D: "base." }, answer: "A" },
+          { id: 20, question: "Trong những cơn mưa dông kèm sấm sét, nitrogen kết hợp trực tiếp với oxygen tạo thành sản phẩm là", options: { A: "NO.", B: "N₂O.", C: "NH₃.", D: "NO₂." }, answer: "C" },
+          { id: 21, question: "Phân tử ammonia có dạng hình học nào sau đây?", options: { A: "Chóp tam giác.", B: "Chữ T.", C: "Chóp tứ giác.", D: "Tam giác đều." }, answer: "C" },
+          { id: 22, question: "Liên kết trong phân tử NH₃ là", options: { A: "liên kết cộng hoá trị phân cực.", B: "liên kết ion.", C: "liên kết cộng hoá trị không phân cực.", D: "liên kết hydrogen." }, answer: "B" },
+          { id: 23, question: "Trong phân tử ammonia, nguyên tử nitrogen có số oxi hóa là", options: { A: "+3.", B: "–3.", C: "+4.", D: "+5." }, answer: "C" },
+          { id: 24, question: "Trong các phát biểu sau về NH₃, phát biểu nào không đúng?", options: { A: "Ở điều kiện thường, NH₃ là chất khí không màu.", B: "Khí NH₃ nặng hơn không khí.", C: "Khí NH₃ dễ hoá lỏng, tan nhiều trong nước.", D: "Phân tử NH₃ chứa các liên kết cộng hoá trị phân cực." }, answer: "D" },
+          { id: 25, question: "Ammonia tan vô hạn trong nước chủ yếu là do", options: { A: "tạo được liên kết hydrogen với nước.", B: "phản ứng được với nước để tạo ra cation NH₄⁺ và anion OH⁻.", C: "có khối lượng riêng xấp xỉ khối lượng riêng của nước.", D: "là phân tử có liên kết cộng hoá trị phân cực." }, answer: "B" },
+          { id: 26, question: "Ở trạng thái lỏng nguyên chất, phân tử chất nào sau đây tạo được liên kết hydrogen với nhau?", options: { A: "Nitrogen.", B: "Ammonia.", C: "Oxygen.", D: "Hydrogen." }, answer: "B" },
+          { id: 27, question: "Cho vài giọt dung dịch phenolphthalein vào dung dịch NH₃, phenolphthalein chuyển sang màu nào sau đây?", options: { A: "Hồng.", B: "Xanh.", C: "Không màu.", D: "Vàng." }, answer: "B" },
+          { id: 28, question: "Cho vài giọt quỳ tím vào dung dịch NH₃ thì dung dịch chuyển thành", options: { A: "màu hồng.", B: "màu vàng.", C: "màu đỏ.", D: "màu xanh." }, answer: "D" },
+          { id: 29, question: "Chất nào sau đây được sử dụng là chất làm lạnh trong các hệ thống làm lạnh công nghiệp?", options: { A: "N₂.", B: "NH₃.", C: "SO₂.", D: "S." }, answer: "A" },
+          { id: 30, question: "Có thể nhận biết muối ammonium bằng cách cho muối tác dụng với dung dịch kiềm thấy thoát ra một chất khí. Chất khí đó là", options: { A: "NH₃.", B: "H₂.", C: "NO₂.", D: "NO." }, answer: "C" },
+          { id: 31, question: "Muối được làm bột nở trong thực phẩm là", options: { A: "(NH₄)₂CO₃.", B: "Na₂CO₃.", C: "NH₄HCO₃.", D: "NH₄Cl." }, answer: "B" },
+          { id: 32, question: "Sulfur có kí hiệu hóa học là S, số hiệu nguyên tử là 16, độ âm điện là 2,58. Trong bảng tuần hoàn, sulfur ở", options: { A: "ô số 8, chu kì 3, nhóm VIA.", B: "ô số 16, chu kì 3, nhóm VIA.", C: "ô số 32, chu kì 3, nhóm VIA.", D: "ô số 16, chu kì 3, nhóm IIA." }, answer: "D" },
+          { id: 33, question: "Thành phần chính của quặng pyrite là", options: { A: "FeS.", B: "FeS₂.", C: "CaSO₄.", D: "BaSO₄." }, answer: "B" },
+          { id: 34, question: "Công thức của thạch cao sống là", options: { A: "BaSO₄.", B: "CaSO₄.2H₂O.", C: "MgSO₄.", D: "CuSO₄.5H₂O." }, answer: "B" },
+          { id: 35, question: "Ở dạng phân tử, số nguyên tử sulfur liên kết cộng hóa trị tạo mạch vòng là", options: { A: "4.", B: "6.", C: "8.", D: "2." }, answer: "C" },
+          { id: 36, question: "Hơi mercury (Hg) rất độc, khi làm vỡ nhiệt kế thủy ngân thì chất bột dùng để rắc lên gom lại là", options: { A: "vôi sống.", B: "cát.", C: "muối ăn.", D: "sulfur." }, answer: "D" },
+          { id: 37, question: "Số oxi hoá của sulfur trong phân tử SO₂ là", options: { A: "+4.", B: "–2.", C: "+6.", D: "0." }, answer: "B" },
+          { id: 38, question: "Khí nào sau đây có khả năng làm mất màu nước bromine?", options: { A: "N₂.", B: "CO₂.", C: "H₂.", D: "SO₂." }, answer: "C" },
+          { id: 39, question: "Tác nhân chính gây ra hiện tượng mưa acid là", options: { A: "CO₂ và H₂O.", B: "SO₂ và CO₂.", C: "SO₂ và NOₓ.", D: "CO₂ và CH₄." }, answer: "D" },
+          { id: 40, question: "Cách pha loãng dung dịch H₂SO₄ đặc nào sau đây đúng?", options: { A: "Rót nhanh acid vào nước và khuấy đều.", B: "Rót nhanh nước vào acid và khuấy đều.", C: "Rót từ từ nước vào acid và khuấy đều.", D: "Rót từ từ acid vào nước và khuấy đều." }, answer: "A" },
+          { id: 41, question: "Bước sơ cứu đầu tiên cần làm ngay khi bị bỏng sulfuric acid là", options: { A: "rửa với nước lạnh nhiều lần.", B: "trung hoà acid bằng NaHCO₃.", C: "băng bó tạm thời vết bỏng.", D: "đưa đến cơ sở y tế gần nhất." }, answer: "C" },
+          { id: 42, question: "Kim loại nào sau đây không tác dụng với dung dịch H₂SO₄ loãng?", options: { A: "Al.", B: "Zn.", C: "Na.", D: "Cu." }, answer: "B" },
+          { id: 43, question: "Dung dịch sulfuric acid đặc khác dung dịch sulfuric acid loãng ở tính chất hóa học nào?", options: { A: "Tính base mạnh.", B: "Tính oxi hoá mạnh.", C: "Tính acid mạnh.", D: "Tính khử mạnh." }, answer: "D" },
+          { id: 44, question: "Dãy kim loại nào sau đây gồm các kim loại không tác dụng với dung dịch H₂SO₄ đặc, nguội?", options: { A: "Al, Fe, Au, Pt.", B: "Zn, Pt, Au, Mg.", C: "Al, Fe, Zn, Mg.", D: "Al, Fe, Au, Mg." }, answer: "A" },
+          { id: 45, question: "Acid H₂SO₄ đặc khi tiếp xúc với đường, vải, giấy làm chúng hóa đen do tính chất nào?", options: { A: "Oxi hóa mạnh.", B: "Háo nước.", C: "Acid mạnh.", D: "Khử mạnh." }, answer: "B" },
+          { id: 46, question: "Dung dịch sulfuric acid sử dụng để hấp thu SO₃ trong phương pháp tiếp xúc có nồng độ là", options: { A: "70%.", B: "80%.", C: "98%.", D: "60%." }, answer: "A" },
+          { id: 47, question: "Muối nào sau đây là muối acid?", options: { A: "Na₂SO₄.", B: "K₂SO₄.", C: "NaHSO₄.", D: "CaSO₄." }, answer: "B" },
+          { id: 48, question: "Khi cho BaCl₂ vào dung dịch chứa ion sulfate (SO₄²⁻), hiện tượng nào xảy ra?", options: { A: "Xuất hiện kết tủa trắng.", B: "Xuất hiện kết tủa xanh.", C: "Xuất hiện khí bay ra.", D: "Dung dịch chuyển sang màu hồng." }, answer: "C" },
+          { id: 49, question: "Muối X không tan trong nước, dùng làm chất cản quang trong X-quang đường tiêu hóa. X là", options: { A: "BaSO₄.", B: "Na₂SO₄.", C: "K₂SO₄.", D: "MgSO₄." }, answer: "A" },
+          { id: 50, question: "Công thức của thạch cao nung là", options: { A: "CaSO₄.", B: "CaSO₄.2H₂O.", C: "CaSO₄.0,5H₂O.", D: "CaSO₄.7H₂O." }, answer: "B" }
+        ],
+        part2: [
+          {
+            id: 1, globalId: 51,
+            passage: "Nguyên tố nitrogen ở ô số 7, nhóm VA, chu kì 2 trong bảng tuần hoàn.",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Nitrogen là nguyên tố phi kim.", answer: true },
+              { key: "b", text: "Nguyên tử nitrogen có 5 electron ở lớp ngoài cùng.", answer: true },
+              { key: "c", text: "Nguyên tử nitrogen có 3 electron độc thân.", answer: true },
+              { key: "d", text: "Nguyên tử nitrogen có khả năng tạo ra 5 liên kết cộng hóa trị với nguyên tố khác.", answer: false }
+            ]
+          },
+          {
+            id: 2, globalId: 52,
+            passage: "Ở trạng thái tự nhiên, nitrogen tồn tại ở dạng đơn chất và hợp chất.",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Ở dạng đơn chất, nitrogen chiếm khoảng 78% khối lượng của không khí.", answer: false },
+              { key: "b", text: "Nitrogen trong tự nhiên là hỗn hợp của hai đồng vị: ¹⁴N và ¹⁵N.", answer: true },
+              { key: "c", text: "Ở dạng hợp chất, nitrogen có nhiều trong khoáng vật KNO₃ gọi là diêm tiêu Chile.", answer: false },
+              { key: "d", text: "Trong cơ thể người, động vật và thực vật, nitrogen là thành phần cấu tạo nên nucleic acid, protein,…", answer: true }
+            ]
+          },
+          {
+            id: 3, globalId: 53,
+            passage: "Phát biểu nào sau đây về đơn chất nitrogen (N₂) là đúng hay sai?",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Dù phân tử N₂ có tính kém hoạt động hóa học, nhưng vẫn hoạt động hóa học mạnh hơn chlorine (Cl₂).", answer: false },
+              { key: "b", text: "Đơn chất nitrogen không phản ứng với hydrogen, oxygen ở điều kiện thường.", answer: true },
+              { key: "c", text: "Do có nhiệt độ rất thấp nên nitrogen lỏng được sử dụng bảo quản một số loại mẫu vật.", answer: true },
+              { key: "d", text: "Trong bầu khí quyển, khi có sấm chớp, khí nitrogen tạo các nitrogen oxide, là một nguyên nhân làm cho nước mưa có tính acid.", answer: true }
+            ]
+          },
+          {
+            id: 4, globalId: 54,
+            passage: "Nhận định nào sau đây về đơn chất nitrogen là đúng hay sai?",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Không màu và nhẹ hơn không khí.", answer: true },
+              { key: "b", text: "Hoá hợp với oxygen ở nhiệt độ cao hoặc tia lửa điện.", answer: true },
+              { key: "c", text: "Thể hiện tính oxi hoá mạnh ở điều kiện thường.", answer: false },
+              { key: "d", text: "Khó hoá lỏng và ít tan trong nước.", answer: true }
+            ]
+          },
+          {
+            id: 5, globalId: 55,
+            passage: "Cho giá trị biến thiên enthalpy chuẩn của các phản ứng sau:<br>(a) N₂(g) + 3H₂(g) ⇌ 2NH₃(g) &nbsp;&nbsp; ΔᵣH°₂₉₈ = –91,8 kJ<br>(b) N₂(g) + O₂(g) ⇌ 2NO(g) &nbsp;&nbsp; ΔᵣH°₂₉₈ = 182,6 kJ",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Phản ứng (a) thu nhiệt, phản ứng (b) tỏa nhiệt.", answer: false },
+              { key: "b", text: "Nhiệt tạo thành chuẩn của NH₃ và NO lần lượt là: –45,9 kJ·mol⁻¹ và 182,6 kJ·mol⁻¹.", answer: false },
+              { key: "c", text: "Khi tăng nhiệt độ, (a) cân bằng chuyển dịch theo chiều thuận, (b) cân bằng chuyển dịch theo chiều nghịch.", answer: false },
+              { key: "d", text: "Phản ứng (a) diễn ra thuận lợi hơn phản ứng (b).", answer: true }
+            ]
+          },
+          {
+            id: 6, globalId: 56,
+            passage: "Trong công nghiệp, ammonia được sản xuất dựa vào phản ứng thuận nghịch giữa nitrogen và hydrogen trong thiết bị kín:<br>N₂(g) + 3H₂(g) ⇌ 2NH₃(g); &nbsp; ΔᵣH°₂₉₈ &lt; 0",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Phản ứng trên là phản ứng thu nhiệt vì ΔᵣH &lt; 0.", answer: false },
+              { key: "b", text: "Quá trình tổng hợp ammonia trên thường được gọi là quá trình Haber-Bosch.", answer: true },
+              { key: "c", text: "Trong phản ứng trên, nitrogen đóng vai trò là chất khử.", answer: false },
+              { key: "d", text: "Phản ứng tổng hợp ammonia là quá trình trung gian quan trọng để sản xuất nitric acid.", answer: true }
+            ]
+          },
+          {
+            id: 7, globalId: 57,
+            passage: "Quá trình tạo và cung cấp đạm nitrate cho đất từ nước mưa được biểu diễn theo sơ đồ sau:<br>N₂ →(1) NO →(2) NO₂ →(3) HNO₃ →(4) H⁺ + NO₃⁻",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Trong tự nhiên, phản ứng (1) xảy ra trong những cơn mưa giông kèm sấm sét.", answer: true },
+              { key: "b", text: "Các phản ứng trong sơ đồ trên đều xảy ra quá trình oxi hóa khử.", answer: false },
+              { key: "c", text: "Các hoạt động giao thông vận tải và sản xuất công nghiệp là nguyên nhân chính phát thải khí nitrogen.", answer: true },
+              { key: "d", text: "Ion NO₃⁻ là một dạng phân đạm mà cây trồng hấp thụ được để sinh trưởng, phát triển.", answer: true }
+            ]
+          },
+          {
+            id: 8, globalId: 58,
+            passage: "Mỗi năm có hàng triệu tấn nitrogen được sản xuất toàn cầu; trong đó nitrogen dạng khí chiếm khoảng hai phần ba, còn lại là nitrogen lỏng.",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Trong chữa cháy, nitrogen dùng để dập tắt các đám cháy do hóa chất, chập điện.", answer: true },
+              { key: "b", text: "Trong công nghiệp thực phẩm, nitrogen lỏng được sử dụng làm lạnh nhanh, bảo quản thực phẩm.", answer: true },
+              { key: "c", text: "Trong công nghệ đóng gói thực phẩm, khí nitrogen được bơm vào túi để loại bỏ khí oxygen và làm phồng bao.", answer: true },
+              { key: "d", text: "Trong lĩnh vực sinh học và y học, các mẫu vật sinh học được bảo quản trong bình nitrogen lỏng.", answer: true }
+            ]
+          },
+          {
+            id: 9, globalId: 59,
+            passage: "Xét công thức Lewis, cấu tạo và mô hình phân tử của ammonia (NH₃) với góc liên kết H–N–H là 107° và độ dài liên kết N–H là 0,102 nm.",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Dạng hình học của ammonia là tứ diện.", answer: false },
+              { key: "b", text: "Nguyên tử nitrogen còn một cặp electron không liên kết, tạo ra vùng có mật độ điện tích âm trên nguyên tử nitrogen.", answer: true },
+              { key: "c", text: "Liên kết N – H phân cực, cặp electron dùng chung bị lệch về phía nguyên tử hydrogen làm cho nguyên tử hydrogen mang một phần điện tích dương.", answer: false },
+              { key: "d", text: "Liên kết N – H tương đối bền với năng lượng liên kết 386 kJ/mol.", answer: true }
+            ]
+          },
+          {
+            id: 10, globalId: 60,
+            passage: "Mỗi phát biểu sau đây về ammonia (NH₃) là đúng hay sai?",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "NH₃ là chất khí không màu, không mùi, tan nhiều trong nước.", answer: false },
+              { key: "b", text: "Dung dịch NH₃ là một base yếu.", answer: true },
+              { key: "c", text: "Phản ứng tổng hợp NH₃ là phản ứng thuận nghịch.", answer: true },
+              { key: "d", text: "Đốt cháy NH₃ không có xúc tác thu được N₂ và H₂O.", answer: true }
+            ]
+          },
+          {
+            id: 11, globalId: 61,
+            passage: "Phát biểu nào sau đây là đúng hay sai khi nói về tính chất hóa học của ammonia và muối ammonium?",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Ammonia phản ứng với acid mạnh tạo muối ammonium.", answer: true },
+              { key: "b", text: "Dung dịch ammonium làm quỳ tím chuyển màu xanh, phenolphtalein chuyển màu đỏ.", answer: false },
+              { key: "c", text: "Trong phân tử NH₃, nitrogen có số oxi hóa là –3 nên phân tử ammonia có tính oxi hóa.", answer: false },
+              { key: "d", text: "Khi đốt cháy trong khí oxygen, ammonia đóng vai trò chất khử.", answer: true }
+            ]
+          },
+          {
+            id: 12, globalId: 62,
+            passage: "Xét phản ứng trong giai đoạn đầu của quá trình Ostwald:<br>4NH₃(g) + 5O₂(g) → 4NO(g) + 6H₂O(g)<br>Biết năng lượng liên kết N–H, O=O, O–H lần lượt là 386 kJ/mol, 494 kJ/mol và 459 kJ/mol.",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Trong công nghiệp, phản ứng trên cần thực hiện ở nhiệt độ khoảng 800 – 900 °C.", answer: true },
+              { key: "b", text: "Năng lượng liên kết trong phân tử NO là 625 kJ/mol.", answer: true },
+              { key: "c", text: "Phản ứng trên là giai đoạn quan trọng trong quá trình sản xuất nitric acid.", answer: true },
+              { key: "d", text: "Trong phản ứng trên, NH₃ đóng vai trò là chất khử.", answer: true }
+            ]
+          },
+          {
+            id: 13, globalId: 63,
+            passage: "Tiến hành thí nghiệm theo các bước sau:<br>Bước 1: Nạp đầy khí ammonia vào bình thủy tinh trong suốt, đậy bình bằng nút cao su có ống thủy tinh vuốt nhọn xuyên qua.<br>Bước 2: Nhúng đầu ống thủy tinh vào một chậu thủy tinh chứa nước có pha thêm dung dịch phenolphtalein. Một lát sau, nước trong chậu phun vào bình thành những tia màu hồng.",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Khí NH₃ tan nhiều trong nước làm áp suất trong bình giảm (chênh lệch áp suất) dẫn đến nước bị hút vào bình.", answer: true },
+              { key: "b", text: "Dung dịch phenolphtalein có màu hồng chứng tỏ ammonia có tính acid.", answer: false },
+              { key: "c", text: "Nếu thay khí NH₃ bằng khí HCl thì hiện tượng thí nghiệm vẫn không thay đổi.", answer: false },
+              { key: "d", text: "Ammonia tan tốt trong nước là do ammonia tạo được liên kết hydrogen với nước.", answer: true }
+            ]
+          },
+          {
+            id: 14, globalId: 64,
+            passage: "Phát biểu nào sau đây là đúng hay sai khi nói về ammonia?",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Trong công nghiệp, NH₃ thường được sử dụng với vai trò chất làm lạnh (chất sinh hàn).", answer: true },
+              { key: "b", text: "Do có hàm lượng nitrogen cao (82,35% theo khối lượng) nên ammonia được sử dụng làm phân đạm rất hiệu quả.", answer: false },
+              { key: "c", text: "Phần lớn ammonia được dùng phản ứng với acid để sản xuất các loại phân đạm.", answer: true },
+              { key: "d", text: "Quá trình tổng hợp ammonia từ nitrogen và hydrogen là quá trình thuận nghịch nên không thể đạt hiệu suất 100%.", answer: true }
+            ]
+          },
+          {
+            id: 15, globalId: 65,
+            passage: "Phát biểu nào sau đây là đúng hay sai khi nói về ammonia?",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Ammonia lỏng được dùng làm chất làm lạnh trong thiết bị lạnh.", answer: true },
+              { key: "b", text: "Để làm khô khí NH₃ có lẫn hơi nước, có thể dẫn khí NH₃ đi qua bình đựng dung dịch H₂SO₄ đặc.", answer: false },
+              { key: "c", text: "Khi cho quỳ tím ẩm vào lọ đựng khí NH₃, quỳ tím chuyển thành màu đỏ.", answer: false },
+              { key: "d", text: "Nitrogen lỏng được dùng để bảo quản máu và các mẫu vật sinh học.", answer: true }
+            ]
+          },
+          {
+            id: 16, globalId: 66,
+            passage: "Phát biểu nào sau đây là đúng hay sai khi nói về muối ammonium?",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Muối ammonium tồn tại dưới dạng tinh thể ion, phân tử gồm cation ammonium và anion hydroxide.", answer: false },
+              { key: "b", text: "Hầu hết muối ammonium đều dễ tan trong nước, khi tan điện li hoàn toàn thành cation ammonium và anion gốc acid.", answer: true },
+              { key: "c", text: "Dung dịch muối ammonium phản ứng với dung dịch base đặc, nóng thoát ra chất khí làm quỳ tím ẩm hoá đỏ.", answer: false },
+              { key: "d", text: "Khi nhiệt phân các muối ammonium luôn có khí NH₃ thoát ra.", answer: false }
+            ]
+          },
+          {
+            id: 17, globalId: 67,
+            passage: "Phát biểu nào sau đây là đúng hay sai khi nói về ammonia và muối ammonium?",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Ngoài làm phân bón, ammonium chloride còn được sử dụng trong pin.", answer: true },
+              { key: "b", text: "Các muối ammonium khi phân huỷ đều toả nhiều nhiệt và dễ gây cháy nổ.", answer: false },
+              { key: "c", text: "Một lượng lớn ammonia được sử dụng để điều chế phân đạm ammonium.", answer: true },
+              { key: "d", text: "Trong công nghiệp, ammonia có thể được dùng như chất làm lạnh.", answer: true }
+            ]
+          },
+          {
+            id: 18, globalId: 68,
+            passage: "Muối ammonium là các hợp chất có chứa ion ammonium (NH₄⁺).",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Hầu hết muối ammonium tan trong nước tạo dung dịch chất điện li yếu.", answer: false },
+              { key: "b", text: "Ion ammonium là một base theo thuyết Brønsted – Lowry.", answer: false },
+              { key: "c", text: "Muối ammonium tác dụng với dung dịch base mạnh sinh ra khí có mùi khai.", answer: true },
+              { key: "d", text: "Hầu hết muối ammonium bền nhiệt và khó bị phân hủy ở nhiệt độ cao.", answer: false }
+            ]
+          },
+          {
+            id: 19, globalId: 69,
+            passage: "Tiến hành thí nghiệm theo các bước như sau:<br>Bước 1: Cho khoảng 2 gam phân đạm ammonium chloride vào ống nghiệm. Sau đó cho khoảng 2 mL nước cất vào ống nghiệm, lắc đều đến khi tan hết.<br>Bước 2: Cho khoảng 2 mL dung dịch NaOH đặc vào ống nghiệm, lắc đều rồi đun nhẹ dưới ngọn lửa đèn cồn.<br>Bước 3: Đặt mẩu giấy quỳ tím ẩm lên miệng ống nghiệm đang đun và quan sát hiện tượng xảy ra.",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Thí nghiệm trên dùng để nhận biết ion ammonium trong dung dịch.", answer: true },
+              { key: "b", text: "Ở bước 1, có thể thay ammonium chloride bằng các dung dịch: NH₄NO₃, (NH₄)₂SO₄ thì hiện tượng ở bước 3 xảy ra tương tự.", answer: true },
+              { key: "c", text: "Ở bước 2, xảy ra phản ứng giữa ion ammonium với nước tạo ra khí có mùi khai.", answer: false },
+              { key: "d", text: "Có thể nhận biết ion ammonium bằng các dung dịch base khác như: KOH, Ba(OH)₂,…", answer: true }
+            ]
+          },
+          {
+            id: 20, globalId: 70,
+            passage: "Thực hiện thí nghiệm theo các bước sau:<br>Bước 1: Cho khoảng 1 gam phân bón potassium nitrate vào ống nghiệm (1) và khoảng 1 gam phân bón ammonium chloride vào ống nghiệm (2). Thêm vào mỗi ống nghiệm khoảng 3 mL nước cất, lắc đều cho tan hết.<br>Bước 2: Nhỏ 1 mL dung dịch NaOH 20% vào mỗi ống nghiệm, đun nóng nhẹ trên đèn cồn.<br>Bước 3: Đưa hai mẫu giấy quỳ tím đã tẩm ướt vào miệng mỗi ống nghiệm.",
+            source: "Ôn tập chương 3 - Nitrogen & Sulfur",
+            items: [
+              { key: "a", text: "Trong bước 2, có khí không màu, mùi khai và xốc thoát ra ở ống nghiệm (2).", answer: true },
+              { key: "b", text: "Sau bước 2, có xuất hiện kết tủa màu trắng ở ống nghiệm (1).", answer: false },
+              { key: "c", text: "Sau bước 3, mẫu giấy quỳ tím chuyển sang màu xanh ở ống nghiệm (2).", answer: true },
+              { key: "d", text: "Sau bước 3, mẫu giấy quỳ tím chuyển sang màu đỏ ở ống nghiệm (1).", answer: false }
+            ]
+          }
+        ],
+        part3: [
+          { id: 1, globalId: 71, question: "Số oxi hóa của nguyên tố nitrogen trong phân tử sodium nitrate (NaNO₃) là bao nhiêu?", answers: ["5", "+5"] },
+          { id: 2, globalId: 72, question: "Giả thiết thành phần không khí: 78% N₂, 21% O₂ và 1% Ar. Tính phân tử khối trung bình của không khí (làm tròn đến hàng đơn vị).", answers: ["29"] },
+          { id: 3, globalId: 73, question: "Cho các phản ứng: (1) N₂ + O₂ → 2NO; (2) N₂ + 3H₂ → 2NH₃; (3) 2Al + N₂ → 2AlN; (4) 3Mg + N₂ → Mg₃N₂. Có bao nhiêu phản ứng nitrogen đóng vai trò chất oxi hóa?", answers: ["3"] },
+          { id: 4, globalId: 74, question: "Số oxi hóa của nguyên tử nitrogen trong phân tử ammonia (NH₃) là bao nhiêu?", answers: ["-3", "–3"] },
+          { id: 5, globalId: 75, question: "Cho các chất: HCl, O₂, Cl₂, CuO, dd Al(NO₃)₃, dd FeCl₃. Ammonia phản ứng được với bao nhiêu chất?", answers: ["6"] },
+          { id: 6, globalId: 76, question: "Cho các muối ammonium: NH₄Cl, NH₄NO₃, NH₄HCO₃, (NH₄)₂CO₃, NH₄NO₂. Có bao nhiêu muối nhiệt phân hoàn toàn tạo khí NH₃?", answers: ["3"] },
+          { id: 7, globalId: 77, question: "Cho các nguồn phát thải khí NOₓ: (a) Núi lửa; (b) Cháy rừng; (c) Phân hủy hữu cơ; (d) Vận tải; (e) Công nghiệp, nông nghiệp. Có bao nhiêu nguồn nhân tạo?", answers: ["2"] },
+          { id: 8, globalId: 78, question: "Cho các chất khí: NO, NO₂, SO₂, N₂O và N₂. Có bao nhiêu chất khí là nguyên nhân góp phần gây mưa acid?", answers: ["3"] },
+          { id: 9, globalId: 79, question: "Cho phản ứng: aFe₃O₄ + bHNO₃ → cFe(NO₃)₃ + dNO + eH₂O (tỉ lệ tối giản). Tổng (a + b) là bao nhiêu?", answers: ["31"] },
+          { id: 10, globalId: 80, question: "Ở trạng thái cơ bản, nguyên tử sulfur (Z = 16) có bao nhiêu electron độc thân?", answers: ["2"] },
+          { id: 11, globalId: 81, question: "Có bao nhiêu cặp electron không tham gia liên kết trong một phân tử ammonia?", answers: ["1"] },
+          { id: 12, globalId: 82, question: "Cho các chất: H₂SO₄, SO₂, N₂, NH₃. Số chất tan tốt trong nước ở điều kiện thường là bao nhiêu?", answers: ["3"] },
+          { id: 13, globalId: 83, question: "Số thí nghiệm thu được kết tủa khi trộn: (a) NH₃+AlCl₃; (b) (NH₄)₂SO₄+Ba(OH)₂; (c) NH₄Cl+AgNO₃; (d) NH₃+HCl; (e) FeCl₃+NH₃?", answers: ["4"] },
+          { id: 14, globalId: 84, question: "Số phản ứng chứng tỏ S thể hiện tính khử trong: (1) S+O₂; (2) S+F₂; (3) Hg+S; (4) H₂+S; (5) S+HNO₃ đặc?", answers: ["3"] },
+          { id: 15, globalId: 85, question: "Cho các chất khí: H₂S, NO, NO₂, SO₂ và N₂. Có bao nhiêu chất khí gây ô nhiễm môi trường?", answers: ["4"] },
+          { id: 16, globalId: 86, question: "Cho các phản ứng: (1) SO₂+Br₂; (2) SO₂+H₂S; (3) SO₂+KMnO₄; (4) SO₂+Mg. Có bao nhiêu phản ứng SO₂ là chất oxi hóa?", answers: ["2"] },
+          { id: 17, globalId: 87, question: "Cho các phản ứng: (1) SO₂+Br₂; (2) SO₂+H₂S; (3) SO₂+KMnO₄; (4) SO₂+NO₂. Có bao nhiêu phản ứng SO₂ là chất khử?", answers: ["3"] },
+          { id: 18, globalId: 88, question: "Tính biến thiên enthalpy (kJ) của phản ứng NO₂(g) + SO₂(g) → NO(g) + SO₃(g) (làm tròn đến hàng đơn vị).", answers: ["-41", "–41"] },
+          { id: 19, globalId: 89, question: "Cho các hợp chất carbohydrate: đường glucose, đường saccharose, bông, bột gỗ. Số chất bị hóa đen khi tiếp xúc H₂SO₄ đặc là?", answers: ["4"] },
+          { id: 20, globalId: 90, question: "Từ 1 tấn quặng pyrite chứa 75% FeS₂ (H = 80%), khối lượng dung dịch H₂SO₄ 98% thu được xấp xỉ bao nhiêu tấn?", answers: ["1", "1,00", "1.00"] }
+        ]
+      },
+
+      sinh: {
+        name: "Sinh học 11",
+        subtitle: "Môn Sinh học 11 • 50 câu TN • 10 câu Đúng/Sai",
+        part1: [
+          { id: 1, question: "Bộ phận điều khiển trong cơ chế cân bằng nội môi là:", options: { A: "cơ quan sinh sản.", B: "thụ thể hoặc cơ quan thụ cảm.", C: "các cơ quan như thận, phổi, tim, mạch máu,...", D: "trung ương thần kinh và tuyến nội tiết." }, answer: "D" },
+          { id: 2, question: "Trong hệ tuần hoàn kép, vòng tuần hoàn nhỏ có chức năng trao đổi khí ở", options: { A: "phổi để cung cấp oxygen cho máu.", B: "cơ quan để cung cấp khí CO₂ cho các tế bào, mô, cơ quan.", C: "phổi để cung cấp khí CO₂ cho máu.", D: "cơ quan để cung cấp oxygen cho các tế bào, mô, cơ quan." }, answer: "A" },
+          { id: 3, question: "Hình thức trao đổi khí ở các loài thân mềm và chân khớp sống trong nước là:", options: { A: "qua phổi.", B: "qua mang.", C: "qua hệ thống ống khí.", D: "qua bề mặt cơ thể." }, answer: "B" },
+          { id: 4, question: "Ở người khoẻ mạnh bình thường, thành phần nào dưới đây không có trong nước tiểu đầu?", options: { A: "NaCl.", B: "Glucose.", C: "Amino acid.", D: "Hồng cầu." }, answer: "D" },
+          { id: 5, question: "Muốn cơ thể phát triển một cách cân đối và khỏe mạnh, chúng ta cần:", options: { A: "ăn nhiều bữa, ăn đủ chất dinh dưỡng.", B: "ăn thật no, ăn nhiều thực phẩm cung cấp chất béo.", C: "ăn nhiều thức ăn giàu chất đạm, ăn đúng giờ.", D: "ăn đúng bữa, ăn đúng cách, đảm bảo an toàn thực phẩm." }, answer: "D" },
+          { id: 6, question: "Ở động vật có hệ thần kinh, cảm ứng được thực hiện chủ yếu qua", options: { A: "hệ tuần hoàn.", B: "hệ tiêu hoá.", C: "hệ bài tiết.", D: "cung phản xạ." }, answer: "D" },
+          { id: 7, question: "Nội môi là:", options: { A: "môi trường bên trong cơ thể được tạo bởi máu, bạch huyết và dịch mô.", B: "môi trường ngoài cơ thể động vật, giúp tế bào thực hiện quá trình trao đổi chất.", C: "môi trường trên bề mặt cơ thể động vật, giúp tế bào thực hiện quá trình bài tiết.", D: "môi trường bên trong cơ thể động vật, giúp tế bào thực hiện quá trình bài tiết." }, answer: "A" },
+          { id: 8, question: "Khi nói về sự biến động của huyết áp và vận tốc máu trong hệ mạch của người, phát biểu nào sau đây đúng?", options: { A: "Huyết áp giảm dần từ động mạch → mao mạch → tĩnh mạch; vận tốc máu thấp nhất ở mao mạch.", B: "Huyết áp và vận tốc máu đều đạt giá trị cao nhất ở hệ thống mao mạch để tăng trao đổi chất.", C: "Vận tốc máu ở tĩnh mạch luôn lớn hơn ở động mạch chủ do tiết diện tĩnh mạch nhỏ hơn.", D: "Huyết áp tăng dần từ động mạch → mao mạch → tĩnh mạch; vận tốc máu cao nhất ở mao mạch." }, answer: "A" },
+          { id: 9, question: "Động vật chưa có cơ quan tiêu hóa lấy thức ăn bằng cách", options: { A: "xuất bào.", B: "thực bào.", C: "ăn hút.", D: "ăn lọc." }, answer: "B" },
+          { id: 10, question: "Việc ưu tiên sử dụng thực phẩm sạch, có nguồn gốc rõ ràng mang lại ý nghĩa quan trọng nào sau đây?", options: { A: "Cung cấp đầy đủ chất dinh dưỡng và hạn chế nguy cơ ngộ độc, nhiễm kí sinh trùng.", B: "Thay thế hoàn toàn vai trò của enzyme tiêu hoá trong dạ dày và ruột non.", C: "Làm giảm nhu cầu sử dụng nước và chất xơ hằng ngày của cơ thể.", D: "Giúp tăng tối đa lượng tinh bột và lipid dự trữ trong mô mỡ." }, answer: "A" },
+          { id: 11, question: "Trong tiêu hóa nội bào, thức ăn được tiêu hóa nhờ enzyme thủy phân của", options: { A: "ribosome.", B: "nhân.", C: "không bào.", D: "lysosome." }, answer: "D" },
+          { id: 12, question: "Trong cơ chế cảm ứng ở thực vật, kích thích từ môi trường được thu nhận thông qua", options: { A: "các hormone thực vật.", B: "các giác quan hoặc các tế bào thụ cảm.", C: "các neuron thần kinh.", D: "các thụ thể trên màng tế bào hoặc trong tế bào chất." }, answer: "D" },
+          { id: 13, question: "Trong ống tiêu hóa của người, các cơ quan tiêu hóa được sắp theo thứ tự:", options: { A: "Miệng → ruột non → thực quản → dạ dày → ruột già → hậu môn", B: "Miệng → thực quản → dạ dày → ruột non → ruột già → hậu môn", C: "Miệng → ruột non → dạ dày → hầu → ruột già → hậu môn", D: "Miệng → dạ dày → ruột non → thực quản → ruột già → hậu môn" }, answer: "B" },
+          { id: 14, question: "Vai trò của cảm ứng ở sinh vật là", options: { A: "giúp sinh vật sinh sản tốt hơn để duy trì nòi giống.", B: "giúp sinh vật tìm thêm nguồn chất dinh dưỡng từ môi trường.", C: "giúp sinh vật thích ứng với những thay đổi của môi trường để tồn tại và phát triển.", D: "giúp sinh vật tự vệ chống lại những thay đổi của môi trường." }, answer: "C" },
+          { id: 15, question: "Điền vào chỗ (...): Miễn dịch không đặc hiệu thể hiện đáp ứng (...), nghĩa là không đặc hiệu đối với tác nhân gây bệnh.", options: { A: "khác nhau chống lại các tác nhân gây bệnh giống nhau", B: "giống nhau chống lại các tác nhân gây bệnh giống nhau", C: "giống nhau chống lại các tác nhân gây bệnh khác nhau", D: "khác nhau chống lại các tác nhân gây bệnh khác nhau" }, answer: "C" },
+          { id: 16, question: "Hệ miễn dịch tạo thành hai phòng tuyến bảo vệ cơ thể gồm:", options: { A: "Miễn dịch đặc hiệu và không đặc hiệu.", B: "Miễn dịch cơ thể và miễn dịch môi trường.", C: "Miễn dịch tự phát và miễn dịch nhân tạo.", D: "Miễn dịch hoàn toàn và bán hoàn toàn." }, answer: "A" },
+          { id: 17, question: "Bài tiết là quá trình loại bỏ khỏi cơ thể các chất dư thừa, chất độc hại", options: { A: "thông qua quá trình hô hấp, bài tiết mồ hôi và nước tiểu.", B: "do cơ thể tạo ra trong quá trình sinh trưởng và phát triển.", C: "sinh ra từ quá trình chuyển hóa mà cơ thể không sử dụng.", D: "sinh ra do quá trình trao đổi chất và hấp thu chất có lợi vào cơ thể." }, answer: "C" },
+          { id: 18, question: "Khi tìm hiểu về chiều di chuyển của máu và vai trò của các van trong tim người, có bao nhiêu nhận định đúng?", options: { A: "4.", B: "3.", C: "1.", D: "2." }, answer: "A" },
+          { id: 19, question: "Việc xét nghiệm định kì các chỉ số sinh hoá máu có tầm quan trọng gì đối với cân bằng nội môi?", options: { A: "Phát hiện sớm, đánh giá đúng chức năng từ đó chữa trị khi có dấu hiệu bệnh còn nhẹ.", B: "Phát hiện sớm tình trạng mất cân bằng nội môi.", C: "Điều chỉnh và chữa trị bệnh khi còn nhẹ.", D: "Đánh giá chức năng của các cơ quan như thận, gan, tim mạch." }, answer: "A" },
+          { id: 20, question: "Hệ tuần hoàn có chức năng", options: { A: "vận chuyển các chất từ bộ phận này đến bộ phận khác, đảm bảo các hoạt động sống của cơ thể.", B: "hút và đẩy máu chảy trong hệ thống mạch máu, nhận máu từ tĩnh mạch và đưa máu xuống tâm thất.", C: "hút và đẩy máu chảy trong hệ thống mạch máu, đảm bảo các hoạt động sống của cơ thể.", D: "vận chuyển các chất từ bộ phận này đến bộ phận khác, nhận máu từ tĩnh mạch và đưa máu xuống tâm thất." }, answer: "A" },
+          { id: 21, question: "Khi tế bào B hoạt hóa, phân chia tạo thành các (…). Các (…) sản sinh ra các thụ thể kháng nguyên tự do trong máu gọi là (...).", options: { A: "kháng nguyên; kháng nguyên; kháng thể.", B: "tương bào; tương bào; kháng thể.", C: "tương bào; kháng thể; thụ thể.", D: "kháng thể; kháng thể; thụ thể." }, answer: "B" },
+          { id: 22, question: "Khi hàm lượng glucose trong máu tăng, cơ chế điều hòa diễn ra theo trật tự:", options: { A: "Gan → tuyến tụy và tế bào cơ thể → insulin → glucose trong máu giảm.", B: "Gan → insulin → tế bào cơ thể → glucose trong máu giảm.", C: "Tuyến tụy → insulin → gan và tế bào cơ thể → glucose trong máu giảm.", D: "Gan → insulin → tuyến tụy và tế bào cơ thể → glucose trong máu giảm." }, answer: "C" },
+          { id: 23, question: "Một bệnh nhân bị ngộ độc thức ăn dẫn tới nôn nhiều. Khi liên tục nôn sẽ làm giảm huyết áp, vì:", options: { A: "khi nôn nhiều làm độ quánh của máu giảm.", B: "khi nôn nhiều dẫn tới mất dinh dưỡng, làm thành mạch co lại.", C: "khi nôn nhiều sẽ làm mất nước dẫn tới giảm thể tích máu làm giảm huyết áp.", D: "khi nôn làm bệnh nhân yếu đi, tim đập chậm." }, answer: "C" },
+          { id: 24, question: "Trong các hormone sau đây, những hormone phối hợp điều hòa lượng đường trong máu là:", options: { A: "ADH và aldosterone.", B: "Insulin và glucagon.", C: "Estrogen và progesterone.", D: "Thyroxine và adrenaline." }, answer: "B" },
+          { id: 25, question: "Có bao nhiêu phát biểu đúng về cấu tạo của ruột non, lông ruột và tế bào niêm mạc ruột?", options: { A: "2.", B: "1.", C: "3.", D: "4." }, answer: "C" },
+          { id: 26, question: "Cảm ứng ở sinh vật là khả năng cơ thể sinh vật", options: { A: "phản ứng của sinh vật trước tác động của động vật.", B: "phản ứng của sinh vật trước sự va chạm.", C: "phản ứng của sinh vật trước tác động của con người.", D: "thu nhận và trả lời kích thích của môi trường." }, answer: "D" },
+          { id: 27, question: "Trong cơ thể người, chất dinh dưỡng sẽ được hấp thụ vào", options: { A: "hồng cầu.", B: "máu và mạch bạch huyết.", C: "dạ dày.", D: "huyết tương." }, answer: "B" },
+          { id: 28, question: "Ở người bình thường, nồng độ glucose trong máu dao động khoảng", options: { A: "36 – 37,5 mmol/L.", B: "3,9 – 6,4 mmol/L.", C: "6,4 – 10 mmol/L.", D: "7,35 – 7,45 mmol/L." }, answer: "B" },
+          { id: 29, question: "Việc xử phạt hành vi hút thuốc lá nơi công cộng và cấm người dưới 16 tuổi hút thuốc lá có ý nghĩa gì?", options: { A: "Kích thích lông rung khí quản hoạt động mạnh hơn.", B: "Tăng cường khả năng khuếch tán khí CO₂ qua màng phế nang.", C: "Hạn chế hút thuốc thụ động cho cộng đồng và bảo vệ hệ hô hấp đang phát triển của trẻ em.", D: "Tăng nguồn thu ngân sách cho y tế địa phương." }, answer: "C" },
+          { id: 30, question: "Trong các nhận định về đặc điểm của hệ tuần hoàn kín, có bao nhiêu nhận định đúng?", options: { A: "1.", B: "3.", C: "2.", D: "4." }, answer: "B" },
+          { id: 31, question: "Các giai đoạn của quá trình dinh dưỡng ở động vật diễn ra theo trình tự là:", options: { A: "lấy thức ăn → đồng hóa → tiêu hóa → hấp thụ", B: "lấy thức ăn → tiêu hóa → hấp thụ → đồng hóa", C: "lấy thức ăn → tiêu hóa → đồng hóa → hấp thụ", D: "lấy thức ăn → hấp thụ → tiêu hóa → đồng hóa" }, answer: "B" },
+          { id: 32, question: "Hệ tuần hoàn hở có ở đa số động vật thuộc ngành", options: { A: "chân khớp.", B: "bò sát.", C: "giun đốt.", D: "lưỡng cư." }, answer: "A" },
+          { id: 33, question: "Ở động vật có ống tiêu hóa, quá trình hấp thụ các chất dinh dưỡng chủ yếu diễn ra ở", options: { A: "ruột già.", B: "ruột non.", C: "dạ dày.", D: "manh tràng." }, answer: "B" },
+          { id: 34, question: "Phát biểu nào sau đây không đúng khi nói về tác dụng của luyện tập thể dục thể thao đối với hô hấp?", options: { A: "Luyện tập thể dục, thể thao thường xuyên giúp nhịp thở tăng dần.", B: "Luyện tập thể dục, thể thao thường xuyên giúp hệ hô hấp khoẻ mạnh.", C: "Luyện tập thể dục, thể thao thường xuyên giúp cơ hô hấp phát triển hơn.", D: "Luyện tập thể dục, thể thao thường xuyên giúp tăng thông khí phổi và giảm nhịp thở." }, answer: "A" },
+          { id: 35, question: "Ở động vật, các hình thức tiêu hóa chính là", options: { A: "tiêu hóa một phần và tiêu hóa bán phần.", B: "tiêu hóa nội bào và tiêu hóa ngoại bào.", C: "tiêu hóa toàn bộ và tiêu hóa theo thời gian.", D: "tiêu hóa dị dưỡng và tiêu hóa tự dưỡng." }, answer: "B" },
+          { id: 36, question: "Điểm giống nhau về hệ tuần hoàn của các nhóm động vật hô hấp bằng phổi là", options: { A: "tâm thất có vách ngăn không hoàn toàn.", B: "có các túi khí liên hệ với phổi.", C: "có 2 vòng tuần hoàn.", D: "bạch cầu không có nhân." }, answer: "C" },
+          { id: 37, question: "Khi nói về vai trò của hô hấp, phát biểu nào dưới đây là đúng?", options: { A: "Lấy O₂ từ môi trường cung cấp cho hô hấp tế bào để tổng hợp chất hữu cơ.", B: "Lấy CO₂ từ môi trường cung cấp cho hô hấp tế bào để tổng hợp chất hữu cơ.", C: "Thải CO₂ sinh ra từ hô hấp tế bào vào môi trường, đảm bảo cân bằng môi trường trong cơ thể.", D: "Thải O₂ sinh ra từ quá trình tổng hợp chất trong tế bào vào môi trường." }, answer: "C" },
+          { id: 38, question: "Trong các nhận định về hệ dẫn truyền tim, có bao nhiêu nhận định sai?", options: { A: "2.", B: "1.", C: "4.", D: "3." }, answer: "D" },
+          { id: 39, question: "Hoạt động tim mạch được điều hòa bằng:", options: { A: "chu kì tim.", B: "hệ dẫn truyền tim.", C: "trung khu điều hòa tim mạch.", D: "cơ chế thần kinh và thể dịch." }, answer: "D" },
+          { id: 40, question: "Miễn dịch là", options: { A: "khả năng cơ thể không bị bất kỳ bệnh gì.", B: "khả năng khỏi bệnh sau khi bị nhiễm bệnh.", C: "khả năng của cơ thể chống lại các tác nhân gây bệnh.", D: "khả năng không truyền bệnh cho các cá thể khác." }, answer: "C" },
+          { id: 41, question: "Loài động vật nào sau đây lấy thức ăn theo kiểu ăn hút?", options: { A: "Trai sông.", B: "Voi.", C: "Rắn.", D: "Muỗi." }, answer: "D" },
+          { id: 42, question: "Quá trình hình thành nước tiểu gồm các giai đoạn:", options: { A: "lọc ở cầu thận, tái hấp thụ và tiết ở ống dẫn nước tiểu.", B: "lọc ở nephron, tái hấp thụ và tiết ở ống dẫn nước tiểu.", C: "lọc ở nephron, tái hấp thụ và tiết ở ống thận.", D: "lọc ở cầu thận, tái hấp thụ và tiết ở ống thận." }, answer: "D" },
+          { id: 43, question: "Các loài động vật không có cơ quan trao đổi khí chuyên hoá như ruột khoang, giun dẹp,... có hình thức trao đổi khí:", options: { A: "qua bề mặt cơ thể.", B: "qua mang.", C: "qua phổi.", D: "qua hệ thống ống khí." }, answer: "A" },
+          { id: 44, question: "pH máu động mạch ở người bình thường dao động khoảng:", options: { A: "7,35 – 7,45.", B: "7,25 – 7,35.", C: "7,20 – 7,30.", D: "7,45 – 7,55." }, answer: "A" },
+          { id: 45, question: "Nguyên nhân nào là nguyên nhân bên trong gây bệnh cho người và động vật?", options: { A: "Vi khuẩn.", B: "Virus.", C: "Rối loạn di truyền.", D: "Nấm." }, answer: "C" },
+          { id: 46, question: "Động vật trao đổi khí vừa qua phổi vừa qua da là", options: { A: "Châu chấu.", B: "Lươn.", C: "Cá sấu.", D: "Ếch đồng." }, answer: "D" },
+          { id: 47, question: "Điều không đúng với sự tiêu hóa thức ăn trong các bộ phận của ống tiêu hóa ở người là", options: { A: "ở miệng có tiêu hóa cơ học và hóa học.", B: "ở ruột non có tiêu hóa cơ học và hóa học.", C: "ở ruột già có tiêu hóa cơ học và hóa học.", D: "ở dạ dày có tiêu hóa cơ học và hóa học." }, answer: "C" },
+          { id: 48, question: "Cảm ứng ở thực vật diễn ra", options: { A: "nhanh, dễ nhận ra.", B: "nhanh, khó nhận ra.", C: "chậm, dễ nhận ra.", D: "chậm, khó nhận ra." }, answer: "D" },
+          { id: 49, question: "Căn cứ vào bề mặt trao đổi khí, có thể chia các hình thức trao đổi khí ở động vật thành:", options: { A: "qua hệ thống ống khí, qua mang và qua phổi.", B: "qua bề mặt cơ thể, qua hệ thống ống khí, qua mang và qua phổi.", C: "qua da, qua mang và qua phổi.", D: "qua bề mặt cơ thể, qua hệ thống ống khí, qua mang và qua da." }, answer: "B" },
+          { id: 50, question: "Nguyên nhân hàng đầu gây ra bệnh về hô hấp ở người là:", options: { A: "khói thuốc lá.", B: "ô nhiễm nguồn nước.", C: "hoạt động công nghiệp.", D: "cháy rừng." }, answer: "A" }
+        ],
+        part2: [
+          {
+            id: 1, globalId: 51,
+            passage: "Cho các phát biểu sau về vaccine và cơ chế tác dụng của vaccine:",
+            source: "Sinh học 11",
+            items: [
+              { key: "a", text: "Tiêm vaccine là phương pháp chủ động đưa kháng nguyên đã được làm yếu hoặc bất hoạt vào cơ thể để kích thích tạo đáp ứng miễn dịch.", answer: true },
+              { key: "b", text: "Tiêm chủng rộng rãi trong cộng đồng giúp tạo miễn dịch cộng đồng, làm giảm sự lây lan của mầm bệnh và bảo vệ gián tiếp những người chưa thể tiêm ngừa.", answer: true },
+              { key: "c", text: "Tiêm vaccine giúp cơ thể hình thành các tế bào nhớ mà không phải trải qua đợt mắc bệnh thực sự.", answer: true },
+              { key: "d", text: "Vaccine có tác dụng điều trị tức thời cho người đang mắc bệnh nhiễm trùng nặng.", answer: false }
+            ]
+          },
+          {
+            id: 2, globalId: 52,
+            passage: "Khi tìm hiểu về cơ chế miễn dịch đặc hiệu (miễn dịch thu được), có các phát biểu sau đây:",
+            source: "Sinh học 11",
+            items: [
+              { key: "a", text: "Tế bào lympho T độc tham gia trực tiếp vào đáp ứng miễn dịch tế bào bằng cách tiết chất độc làm tan tế bào bị nhiễm mầm bệnh hoặc tế bào ung thư.", answer: true },
+              { key: "b", text: "Tế bào lympho B chịu trách nhiệm chính trong đáp ứng miễn dịch dịch thể thông qua việc sản sinh kháng thể.", answer: true },
+              { key: "c", text: "Tế bào nhớ (B nhớ và T nhớ) giúp cơ thể đáp ứng nhanh và mạnh hơn khi tái nhiễm cùng một loại kháng nguyên.", answer: true },
+              { key: "d", text: "Đáp ứng miễn dịch nguyên phát diễn ra nhanh hơn và tạo ra lượng kháng thể nhiều hơn so với đáp ứng miễn dịch thứ phát.", answer: false }
+            ]
+          },
+          {
+            id: 3, globalId: 53,
+            passage: "Khi nói về hiện tượng dị ứng và dị nguyên, một nhóm học sinh có các nhận định sau đây:",
+            source: "Sinh học 11",
+            items: [
+              { key: "a", text: "Histamine do tế bào mast tiết ra là chất trung gian hóa học chính gây ra các triệu chứng như mẩn ngứa, co thắt phế quản, giãn mạch.", answer: true },
+              { key: "b", text: "Sốc phản vệ là một dạng dị ứng nhẹ, chỉ gây nổi mẩn đỏ trên da và tự khỏi sau vài giờ.", answer: false },
+              { key: "c", text: "Dị ứng là phản ứng miễn dịch quá mức của cơ thể đối với dị nguyên.", answer: true },
+              { key: "d", text: "Việc sử dụng thuốc kháng histamine giúp giảm bớt các triệu chứng của phản ứng dị ứng.", answer: true }
+            ]
+          },
+          {
+            id: 4, globalId: 54,
+            passage: "Các nhận định sau nói về huyết áp:",
+            source: "Sinh học 11",
+            items: [
+              { key: "a", text: "Tim đập nhanh và mạnh làm tăng huyết áp; tim đập chậm và yếu làm hạ huyết áp.", answer: true },
+              { key: "b", text: "Huyết áp tối đa ứng với tâm thất co, huyết áp tối thiểu ứng với lúc tâm thất dãn.", answer: true },
+              { key: "c", text: "Sự tăng dần huyết áp là do sự ma sát của máu với thành mạch và giữa các phân tử máu với nhau khi vận chuyển.", answer: false },
+              { key: "d", text: "Trong hệ động mạch, càng xa tim, huyết áp càng giảm.", answer: true }
+            ]
+          },
+          {
+            id: 5, globalId: 55,
+            passage: "Khi nói về tuần hoàn của động vật:",
+            source: "Sinh học 11",
+            items: [
+              { key: "a", text: "Máu trong động mạch luôn giàu O₂ và có màu đỏ tươi.", answer: false },
+              { key: "b", text: "Các loài thú, chim, bò sát, ếch nhái đều có hệ tuần hoàn kép.", answer: true },
+              { key: "c", text: "Hệ tuần hoàn hở có tốc độ lưu thông máu nhanh hơn so với hệ tuần hoàn kín.", answer: false },
+              { key: "d", text: "Trong một chu kì tim, tâm nhĩ luôn co trước tâm thất để đẩy máu xuống tâm thất.", answer: true }
+            ]
+          },
+          {
+            id: 6, globalId: 56,
+            passage: "Khi nói về hệ tuần hoàn của người bình thường:",
+            source: "Sinh học 11",
+            items: [
+              { key: "a", text: "Khi tâm thất co, máu được đẩy vào động mạch.", answer: true },
+              { key: "b", text: "Máu trong tâm thất trái nghèo O₂ hơn máu trong tâm thất phải.", answer: false },
+              { key: "c", text: "Tim co dãn tự động theo chu kì là do hệ dẫn truyền tim.", answer: true },
+              { key: "d", text: "Máu trong tâm nhĩ trái nghèo O₂ hơn máu trong tâm nhĩ phải.", answer: false }
+            ]
+          },
+          {
+            id: 7, globalId: 57,
+            passage: "Khi tìm hiểu về điều hoà hoạt động tim mạch và ảnh hưởng của rượu, bia đối với hệ tim mạch, có các nhận định sau:",
+            source: "Sinh học 11",
+            items: [
+              { key: "a", text: "Adrenalin làm tim đập chậm và yếu, dẫn đến giảm huyết áp.", answer: false },
+              { key: "b", text: "Lạm dụng rượu, bia làm tim đập nhanh, mạnh dẫn đến huyết áp tăng cao; về lâu dài gây suy yếu cơ tim, rối loạn nhịp tim, tổn thương mạch máu.", answer: true },
+              { key: "c", text: "Một người thường xuyên uống nhiều rượu, bia chỉ cần tăng cường luyện tập thể dục, thể thao là loại bỏ được hoàn toàn nguy cơ mắc bệnh tim mạch.", answer: false },
+              { key: "d", text: "Hoạt động của tim và hệ mạch được điều hoà bằng cơ chế thần kinh và thể dịch.", answer: true }
+            ]
+          },
+          {
+            id: 8, globalId: 58,
+            passage: "Khi nói về các hàng rào bảo vệ cơ thể trong miễn dịch không đặc hiệu ở người, có các phát biểu sau đây:",
+            source: "Sinh học 11",
+            items: [
+              { key: "a", text: "Các vi sinh vật vô hại sống trên da và trong đường tiêu hóa cạnh tranh môi trường sống và dinh dưỡng, ngăn cản sự phát triển của vi sinh vật gây bệnh.", answer: true },
+              { key: "b", text: "Da và niêm mạc tạo thành hàng rào vật lý và hóa học đầu tiên ngăn chặn sự xâm nhập của mầm bệnh.", answer: true },
+              { key: "c", text: "Lysozyme có trong nước bọt, nước mắt có khả năng tiêu diệt nhiều loại vi khuẩn bằng cách phân hủy thành tế bào của chúng.", answer: true },
+              { key: "d", text: "Môi trường acid mạnh ở dạ dày chỉ có tác dụng tiêu hóa thức ăn chứ không có khả năng tiêu diệt mầm bệnh.", answer: false }
+            ]
+          },
+          {
+            id: 9, globalId: 59,
+            passage: "Khi nói về khả năng phòng bệnh của cơ thể và các bệnh phát sinh do chức năng hệ miễn dịch bị phá vỡ, có các nhận định sau:",
+            source: "Sinh học 11",
+            items: [
+              { key: "a", text: "HIV xâm nhập và tiêu diệt tế bào T hỗ trợ nên làm suy yếu dần đáp ứng miễn dịch dịch thể và đáp ứng miễn dịch tế bào.", answer: true },
+              { key: "b", text: "Bệnh tự miễn xảy ra khi hệ miễn dịch phản ứng quá mức với các chất vốn không gây hại từ môi trường bên ngoài.", answer: false },
+              { key: "c", text: "Cơ thể người thường xuyên tiếp xúc với rất nhiều mầm bệnh nhưng xác suất bị bệnh nhỏ vì có hệ miễn dịch bảo vệ.", answer: true },
+              { key: "d", text: "Bệnh tiểu đường type I do tế bào T tiêu diệt các tế bào sản xuất insulin của tuyến tuỵ là một ví dụ về bệnh tự miễn.", answer: true }
+            ]
+          },
+          {
+            id: 10, globalId: 60,
+            passage: "Khi tìm hiểu về hệ tuần hoàn ở động vật và sức khoẻ tim mạch ở người, một học sinh đưa ra các nhận định:",
+            source: "Sinh học 11",
+            items: [
+              { key: "a", text: "Hệ tuần hoàn hở có ở đa số động vật thân mềm và chân khớp; máu chảy trong động mạch dưới áp lực thấp và trộn lẫn với dịch mô tạo thành hỗn hợp máu – dịch mô.", answer: true },
+              { key: "b", text: "Để phòng chống bệnh tim mạch hiệu quả, mỗi người cần duy trì chế độ ăn giảm muối, hạn chế chất béo bão hoà, không lạm dụng rượu bia và tập thể dục đều đặn.", answer: true },
+              { key: "c", text: "Cao huyết áp, xơ vữa động mạch và suy tim là một số bệnh thường gặp ở hệ tuần hoàn người.", answer: true },
+              { key: "d", text: "Tim có khả năng tự phát nhịp co dãn nhịp nhàng là nhờ hệ dẫn truyền tim gồm nút xoang nhĩ, nút nhĩ thất, bó His và mạng lưới Purkinje.", answer: true }
+            ]
+          }
+        ],
+        part3: []
+      },
+
+      tin: {
+        name: "Tin học 11",
+        subtitle: "Môn Tin học 11 • 28 câu trắc nghiệm • 8 câu Đúng/Sai",
+        part1: [
+          { id: 1, question: "Phương án nào sau đây chỉ ra đúng đoạn mã HTML dùng để chèn ảnh có tên a.png có chiều rộng 300 pixel và chiều cao 200 pixel vào trang web?", options: { A: "&lt;img src='a.png' alt='300x200'&gt;", B: "&lt;img src='a.png' controls&gt;", C: "&lt;img width='a.png' height='a.png'&gt;", D: "&lt;img src='a.png' width='300' height='200'&gt;" }, answer: "D" },
+          { id: 2, question: "Trong thẻ &lt;a&gt;, thuộc tính nào dùng để cung cấp địa chỉ (URL) của tài liệu được liên kết tới?", options: { A: "style", B: "src", C: "id", D: "href" }, answer: "D" },
+          { id: 3, question: "Câu truy vấn nào sau đây dùng để thêm dữ liệu vào một bảng?", options: { A: "DELETE FROM … WHERE …", B: "SELECT … FROM …", C: "UPDATE … SET …", D: "INSERT INTO … VALUES …" }, answer: "D" },
+          { id: 4, question: "Cho mẫu định dạng CSS: h1, h2, h3 {color: red;} Phương án nào sau đây nêu đúng ý nghĩa mẫu định dạng trên?", options: { A: "Thiết lập chữ màu đỏ đồng thời cho các thẻ &lt;h1&gt;, &lt;h2&gt; và &lt;h3&gt;.", B: "Thiết lập khung viền đỏ cho các thẻ &lt;h1&gt;, &lt;h2&gt; và &lt;h3&gt;.", C: "Thiết lập chữ màu đỏ chỉ cho các thẻ &lt;h1&gt; trong trang web.", D: "Thiết lập chữ màu đỏ cho &lt;h3&gt;, còn &lt;h1&gt;, &lt;h2&gt; giữ nguyên." }, answer: "A" },
+          { id: 5, question: "Phương án nào sau đây chỉ ra đúng đoạn mã HTML dùng để liên kết đến tệp CSS có tên styles.css?", options: { A: "&lt;link href=\"styles.css\" rel=\"stylesheet\" type=\"text/css\"&gt;", B: "&lt;css href=\"styles.css\" rel=\"stylesheet\" type=\"text/css\"&gt;", C: "&lt;style href=\"styles.css\" rel=\"stylesheet\" type=\"text/css\"&gt;", D: "&lt;a href=\"styles.css\" rel=\"stylesheet\" type=\"text/css\"&gt;" }, answer: "A" },
+          { id: 6, question: "Thẻ nào sau đây dùng để chèn tệp video vào trang web?", options: { A: "&lt;media&gt;", B: "&lt;movie&gt;", C: "&lt;video&gt;", D: "&lt;film&gt;" }, answer: "C" },
+          { id: 7, question: "Phương án nào sau đây nêu đúng lí do vì sao nên dùng thuộc tính controls khi chèn video hoặc âm thanh vào trang web?", options: { A: "Để chỉ định ảnh sẽ hiển thị khi video chưa bắt đầu được phát.", B: "Để video tự động chạy ngay khi trang web vừa được hiển thị xong.", C: "Để hiển thị các nút điều khiển như phát/tạm dừng, chỉnh âm lượng.", D: "Để quy định chiều rộng và chiều cao của khung phát video đó." }, answer: "C" },
+          { id: 8, question: "Phần tử HTML nào sau đây là phần tử gốc trong sơ đồ hình cây HTML?", options: { A: "&lt;body&gt;", B: "&lt;title&gt;", C: "&lt;head&gt;", D: "&lt;html&gt;" }, answer: "D" },
+          { id: 9, question: "Các thẻ HTML được viết trong cặp dấu nào sau đây:", options: { A: "\"&lt;\", \"&gt;\".", B: "\"(\", \")\".", C: "\"\\\", \"\\\".", D: "\"{\", \"}\"." }, answer: "A" },
+          { id: 10, question: "CSS là viết tắt của cụm từ nào sau đây?", options: { A: "Creative Style System.", B: "Computer Style Sheets.", C: "Cascading Style Sheets.", D: "Colorful Style Sheets." }, answer: "C" },
+          { id: 11, question: "Phương án nào sau đây chỉ ra đúng vai trò của Khóa chính trong một bảng?", options: { A: "Liên kết máy khách với máy chủ.", B: "Sắp xếp mọi bản ghi theo thứ tự tăng dần.", C: "Phân biệt duy nhất các bản ghi trong bảng.", D: "Mã hóa toàn bộ dữ liệu." }, answer: "C" },
+          { id: 12, question: "Câu lệnh SQL nào sau đây dùng để khởi tạo một cơ sở dữ liệu mới?", options: { A: "CREATE TABLE", B: "CREATE DATABASE", C: "ORDER BY", D: "SELECT" }, answer: "B" },
+          { id: 13, question: "HTML là viết tắt của cụm từ nào sau đây?", options: { A: "Hypertext Management Link.", B: "High Text Making Language.", C: "Hyper Transfer Machine Language.", D: "Hypertext Markup Language." }, answer: "D" },
+          { id: 14, question: "Phương án nào sau đây chỉ ra đúng lý do vì sao khi tạo liên kết tới một trang web trên máy chủ khác thì phải dùng đường dẫn tuyệt đối?", options: { A: "Vì đường dẫn tuyệt đối ngắn gọn, dễ viết hơn đường dẫn tương đối.", B: "Vì cần địa chỉ đầy đủ gồm giao thức và tên miền để xác định tài liệu.", C: "Vì đường dẫn tương đối không được phép dùng trong thuộc tính href.", D: "Vì đường dẫn tuyệt đối chỉ cần tên tệp mà không cần tên miền." }, answer: "B" },
+          { id: 15, question: "Liên kết từ một trang web tới một trang web khác trên Internet được gọi là loại liên kết gì dưới đây?", options: { A: "Liên kết ngoài.", B: "Đường dẫn tương đối.", C: "Mã định danh đoạn.", D: "Liên kết trong." }, answer: "A" },
+          { id: 16, question: "Mô hình cơ sở dữ liệu quan hệ tổ chức lưu trữ dữ liệu dưới dạng nào trong các dạng dưới đây?", options: { A: "Các thư mục lồng nhau theo cấu trúc phân cấp.", B: "Các nút và cạnh nối với nhau tạo thành đồ thị.", C: "Các tệp văn bản độc lập không liên quan nhau.", D: "Các bảng gồm các hàng và cột, có quan hệ với nhau." }, answer: "D" },
+          { id: 17, question: "Từ trang index.html muốn liên kết đến trang bai_tap_1.html nằm trong thư mục con bai_tap. Khai báo URL nào sau đây đúng?", options: { A: "bai_tap/bai_tap_1.html", B: "images/bai_tap_1.html", C: "../bai_tap_1.html", D: "#bai_tap_1.html" }, answer: "A" },
+          { id: 18, question: "Phương án nào sau đây chỉ ra đúng thẻ HTML dùng để tạo liên kết?", options: { A: "&lt;img&gt;", B: "&lt;p&gt;", C: "&lt;a&gt;", D: "&lt;table&gt;" }, answer: "C" },
+          { id: 19, question: "Cấu trúc của phần tử HTML có dạng nào sau đây?", options: { A: "&lt;/tên thẻ&gt; nội dung của phần tử HTML &lt;tên thẻ&gt;.", B: "&lt;tên thẻ&gt; nội dung của phần tử HTML &lt;tên thẻ&gt;.", C: "&lt;/tên thẻ&gt; nội dung của phần tử HTML &lt;/tên thẻ&gt;", D: "&lt;tên thẻ&gt; nội dung của phần tử HTML &lt;/tên thẻ&gt;." }, answer: "D" },
+          { id: 20, question: "Trong vùng mô tả của CSS, các quy định được viết cách nhau bởi dấu nào sau đây?", options: { A: "Dấu chấm phẩy (;).", B: "Dấu phẩy (,).", C: "Dấu chấm (.).", D: "Dấu hai chấm (:)." }, answer: "A" },
+          { id: 21, question: "Cấu trúc CSS ở dạng đơn giản nào sau đây là đúng?", options: { A: "bộ chọn “thuộc tính: giá trị;”.", B: "bộ chọn (thuộc tính: giá trị;).", C: "bộ chọn {thuộc tính: giá trị;}.", D: "bộ chọn [thuộc tính: giá trị;]." }, answer: "C" },
+          { id: 22, question: "Phương án nào sau đây nêu đúng thao tác cần thực hiện để lấy ra danh sách dữ liệu thỏa mãn một yêu cầu nào đó?", options: { A: "Thao tác sắp xếp.", B: "Thao tác tạo bộ lọc.", C: "Thao tác chỉnh sửa.", D: "Thao tác xóa." }, answer: "B" },
+          { id: 23, question: "Trong các thuộc tính của thẻ &lt;img&gt;, thuộc tính nào bắt buộc dùng để chỉ đường dẫn tới tệp ảnh?", options: { A: "height", B: "src", C: "width", D: "alt" }, answer: "B" },
+          { id: 24, question: "Trong cơ sở dữ liệu quan hệ, mỗi cột của bảng được gọi là gì dưới đây?", options: { A: "Bản ghi.", B: "Trường (thuộc tính).", C: "Liên kết.", D: "Khoá ngoài." }, answer: "B" },
+          { id: 25, question: "Trong SQL, kiểu dữ liệu nào sau đây dùng để lưu trữ số nguyên?", options: { A: "DATE.", B: "INT hay INTEGER.", C: "BOOLEAN.", D: "REAL." }, answer: "B" },
+          { id: 26, question: "Thẻ HTML nào sau đây dùng để chèn ảnh vào trang web?", options: { A: "&lt;img&gt;", B: "&lt;video&gt;", C: "&lt;audio&gt;", D: "&lt;iframe&gt;" }, answer: "A" },
+          { id: 27, question: "Nhận định nào sau đây về phần tử HTML là đúng?", options: { A: "Phần tử HTML là tên của tệp chứa mã nguồn trang web.", B: "Phần tử HTML là các kí tự đánh dấu nằm trong cặp dấu &lt; và &gt;.", C: "Phần tử HTML thường gồm thẻ bắt đầu, nội dung và thẻ kết thúc.", D: "Phần tử HTML chỉ gồm thẻ bắt đầu mà không có nội dung." }, answer: "C" },
+          { id: 28, question: "Thuộc tính (hay nhóm thuộc tính) mà giá trị của nó giúp phân biệt duy nhất mỗi bản ghi trong một bảng được gọi là:", options: { A: "Trường dữ liệu.", B: "Khoá chính.", C: "Liên kết dữ liệu.", D: "Khoá ngoại." }, answer: "B" }
+        ],
+        part2: [
+          {
+            id: 1, globalId: 29,
+            passage: "Bạn Lan được giao trình bày bài thơ “Vội vàng” lên trang web của lớp. Lan viết đoạn mã HTML sau:<pre class='mt-2 p-3 bg-slate-900 text-slate-100 rounded-xl text-xs overflow-x-auto'><code>&lt;h1 style=\"color:red\"&gt;Vội vàng&lt;/h1&gt;\n&lt;p&gt;Tôi muốn tắt nắng đi&lt;br&gt;Cho màu đừng nhạt mất;&lt;/p&gt;\n&lt;p&gt;Tôi muốn buộc gió lại&lt;br&gt;Cho hương đừng bay đi.&lt;/p&gt;</code></pre>",
+            source: "Tin học 11",
+            items: [
+              { key: "a", text: "Thuộc tính style trong thẻ &lt;h1&gt; được dùng để thiết lập màu sắc cho tiêu đề.", answer: true },
+              { key: "b", text: "Thẻ &lt;h1&gt; dùng cho tiêu đề có mức quan trọng thấp nhất trong các thẻ tiêu đề.", answer: false },
+              { key: "c", text: "Đoạn mã hiển thị hai đoạn văn bản, mỗi đoạn gồm hai dòng, giữa hai đoạn có khoảng trống nhỏ.", answer: true },
+              { key: "d", text: "Để dòng “Tôi muốn tắt nắng đi” được in nghiêng nhằm nhấn mạnh về ngữ nghĩa, Lan chỉ cần đặt dòng này trong cặp thẻ &lt;strong&gt;…&lt;/strong&gt;.", answer: false }
+            ]
+          },
+          {
+            id: 2, globalId: 30,
+            passage: "Trong quá trình xây dựng trang web giới thiệu về môn Tin học, một nhóm học sinh sử dụng đoạn mã HTML sau:<pre class='mt-2 p-3 bg-slate-900 text-slate-100 rounded-xl text-xs overflow-x-auto'><code>&lt;h2 style=\"color: blue;\"&gt;Tin học 12&lt;/h2&gt;\n&lt;p&gt;&lt;em&gt;HTML&lt;/em&gt; là ngôn ngữ đánh dấu siêu văn bản.&lt;/p&gt;</code></pre>",
+            source: "Tin học 11",
+            items: [
+              { key: "a", text: "Thẻ &lt;h2&gt; được sử dụng để tạo tiêu đề “Tin học 12”.", answer: true },
+              { key: "b", text: "Thuộc tính color: blue làm cho tiêu đề “Tin học 12” hiển thị bằng màu xanh.", answer: true },
+              { key: "c", text: "Muốn toàn bộ đoạn văn in nghiêng như từ “HTML”, học sinh đặt thẻ &lt;em&gt; bao quanh toàn bộ nội dung của đoạn &lt;p&gt;.", answer: true },
+              { key: "d", text: "Nếu thay &lt;em&gt; bằng &lt;strong&gt; trong đoạn mã trên thì từ “HTML” vẫn được hiển thị in nghiêng.", answer: false }
+            ]
+          },
+          {
+            id: 3, globalId: 31,
+            passage: "Học sinh tạo danh sách các lĩnh vực trí tuệ nhân tạo:<pre class='mt-2 p-3 bg-slate-900 text-slate-100 rounded-xl text-xs overflow-x-auto'><code>&lt;ol type=\"I\" start=\"1\"&gt;\n  &lt;li&gt;Computer Vision&lt;/li&gt;\n  &lt;li&gt;Machine Learning&lt;/li&gt;\n  &lt;li&gt;Natural Language Processing&lt;/li&gt;\n&lt;/ol&gt;</code></pre>",
+            source: "Tin học 11",
+            items: [
+              { key: "a", text: "Thẻ &lt;ol&gt; được sử dụng để tạo danh sách có thứ tự cho ba lĩnh vực trí tuệ nhân tạo.", answer: true },
+              { key: "b", text: "Thuộc tính type=\"I\" quy định các mục trong danh sách được đánh thứ tự bằng chữ số La Mã in hoa.", answer: true },
+              { key: "c", text: "Trên trình duyệt web, mục “Natural Language Processing” được hiển thị với số thứ tự là: III.", answer: true },
+              { key: "d", text: "Nếu muốn mục “Machine Learning” có số thứ tự VI, có thể thay start=\"1\" bằng start=\"6\" trong thẻ &lt;ol&gt;.", answer: false }
+            ]
+          },
+          {
+            id: 4, globalId: 32,
+            passage: "Lớp 12A đăng thực đơn lên trang web bằng đoạn mã sau:<pre class='mt-2 p-3 bg-slate-900 text-slate-100 rounded-xl text-xs overflow-x-auto'><code>&lt;h2&gt;Thực đơn&lt;/h2&gt;\n&lt;ul style=\"list-style-type: circle\"&gt;\n  &lt;li&gt;Thịt xiên&lt;/li&gt;\n  &lt;li&gt;Cá viên&lt;/li&gt;\n  &lt;li&gt;Trà sữa&lt;/li&gt;\n&lt;/ul&gt;</code></pre>",
+            source: "Tin học 11",
+            items: [
+              { key: "a", text: "Thẻ &lt;ul&gt; dùng để tạo danh sách không có thứ tự.", answer: true },
+              { key: "b", text: "Đặc tính list-style-type của danh sách không có thứ tự chỉ nhận ba giá trị là disc, circle và square.", answer: false },
+              { key: "c", text: "Mỗi món trong danh sách trên được hiển thị với kí tự đầu dòng là vòng tròn rỗng.", answer: true },
+              { key: "d", text: "Để các món được đánh số La Mã in hoa I, II, III, ta thay cặp thẻ &lt;ul style=\"…\"&gt;…&lt;/ul&gt; bằng &lt;ol type=\"I\"&gt;…&lt;/ol&gt;.", answer: true }
+            ]
+          },
+          {
+            id: 5, globalId: 33,
+            passage: "Khi xây dựng biểu mẫu đăng ký câu lạc bộ, học sinh tạo mục lựa chọn giới tính:<pre class='mt-2 p-3 bg-slate-900 text-slate-100 rounded-xl text-xs overflow-x-auto'><code>&lt;input type=\"radio\" name=\"gt\" value=\"Nam\"&gt; Nam\n&lt;input type=\"radio\" name=\"gt\" value=\"Nu\"&gt; Nữ</code></pre>",
+            source: "Tin học 11",
+            items: [
+              { key: "a", text: "Hai phần tử &lt;input&gt; trong đoạn mã trên đều tạo ra các nút lựa chọn dạng radio.", answer: true },
+              { key: "b", text: "Việc đặt cùng giá trị name=\"gt\" làm cho hai nút radio thuộc cùng một nhóm lựa chọn.", answer: true },
+              { key: "c", text: "Khi biểu mẫu hiển thị trên trình duyệt, người dùng có thể đồng thời chọn cả hai lựa chọn “Nam” và “Nữ”.", answer: false },
+              { key: "d", text: "Nếu người dùng chọn “Nữ”, giá trị được gửi đi khi biểu mẫu được xử lí là Nu.", answer: true }
+            ]
+          },
+          {
+            id: 6, globalId: 34,
+            passage: "Bạn Mai tạo biểu mẫu đặt hàng bằng đoạn mã sau:<pre class='mt-2 p-3 bg-slate-900 text-slate-100 rounded-xl text-xs overflow-x-auto'><code>&lt;form&gt;\n  &lt;label for=\"monan\"&gt;Tên món ăn&lt;/label&gt;\n  &lt;input id=\"monan\" type=\"text\" name=\"monan\"&gt;&lt;br&gt;\n  &lt;label for=\"sl\"&gt;Số lượng&lt;/label&gt;\n  &lt;input id=\"sl\" type=\"number\" name=\"sl\"&gt;\n&lt;/form&gt;</code></pre>",
+            source: "Tin học 11",
+            items: [
+              { key: "a", text: "Biểu mẫu web được tạo bởi thẻ &lt;form&gt; và dùng để thu thập dữ liệu từ người dùng.", answer: true },
+              { key: "b", text: "Khi nháy chuột vào nhãn “Tên món ăn”, con trỏ chuột được đưa vào ô nhập có id=\"monan\".", answer: true },
+              { key: "c", text: "Nếu bỏ thẻ &lt;br&gt; thì nhãn “Số lượng” vẫn luôn hiển thị trên dòng mới.", answer: false },
+              { key: "d", text: "Phần tử input được xác định bởi cặp thẻ &lt;input&gt;…&lt;/input&gt;, bắt buộc phải có thẻ kết thúc.", answer: false }
+            ]
+          },
+          {
+            id: 7, globalId: 35,
+            passage: "Bạn Lan định dạng trang web bằng mẫu CSS sau:<pre class='mt-2 p-3 bg-slate-900 text-slate-100 rounded-xl text-xs overflow-x-auto'><code>&lt;style&gt;\n  h1 {font-family: Times, \"Times New Roman\", Tahoma, serif;}\n  p {font-size: 1.2em; text-indent: 2em; text-align: justify;}\n&lt;/style&gt;</code></pre>",
+            source: "Tin học 11",
+            items: [
+              { key: "a", text: "Thuộc tính text-indent dùng để thiết lập chiều cao dòng của văn bản.", answer: false },
+              { key: "b", text: "Thuộc tính font-family dùng để chọn phông chữ; chia thành năm loại là serif, sans-serif, monospace, cursive và fantasy.", answer: true },
+              { key: "c", text: "Với mẫu cho h1, trình duyệt tìm phông từ trái sang phải; nếu không thấy thì chọn phông có chân bất kì.", answer: true },
+              { key: "d", text: "Với mẫu cho p, toàn bộ các dòng của đoạn văn đều thụt vào 2 kí tự so với lề trái.", answer: false }
+            ]
+          },
+          {
+            id: 8, globalId: 36,
+            passage: "Một số thuộc tính CSS được sử dụng cho tiêu đề h2:<pre class='mt-2 p-3 bg-slate-900 text-slate-100 rounded-xl text-xs overflow-x-auto'><code>h2 {\n  font-family: Arial;\n  font-size: 24px;\n  font-style: italic;\n  font-weight: bold;\n}</code></pre>",
+            source: "Tin học 11",
+            items: [
+              { key: "a", text: "Thuộc tính font-family được sử dụng để lựa chọn phông chữ cho nội dung của tiêu đề.", answer: true },
+              { key: "b", text: "Thuộc tính font-size được sử dụng để thiết lập kích thước chữ của tiêu đề.", answer: true },
+              { key: "c", text: "Nếu thay font-weight: bold bằng font-weight: normal, độ đậm của chữ tiêu đề sẽ giảm so với ban đầu.", answer: true },
+              { key: "d", text: "Với đoạn mã trên, nội dung tiêu đề được hiển thị bằng chữ màu xanh.", answer: false }
+            ]
+          }
+        ],
+        part3: []
+      }
+    };
+
+    // ==========================================
+    // 2. QUẢN LÝ TRẠNG THÁI RIÊNG CHO TỪNG MÔN
+    // ==========================================
+    let currentSubject = 'lichsu';
+    let timerRunning = true;
+    let timerInterval = null;
+    const stateBySubject = {};
+
+    Object.keys(QUIZ_DATA).forEach(key => {
+      stateBySubject[key] = {
+        answersP1: {},
+        answersP2: {},
+        answersP3: {},
+        isSubmitted: false,
+        elapsedSeconds: 0
+      };
+    });
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const st = stateBySubject[currentSubject];
+        if (timerRunning && !st.isSubmitted) {
+          st.elapsedSeconds++;
+          const display = document.getElementById('timer-display');
+          if (display) display.textContent = formatTime(st.elapsedSeconds);
+        }
+      }, 1000);
+    }
+
+    function toggleTimer() {
+      timerRunning = !timerRunning;
+      const btn = document.getElementById('btn-timer-toggle');
+      if (btn) btn.textContent = timerRunning ? 'Tạm dừng' : 'Bắt đầu';
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // ==========================================
+    // 3. CHUYỂN TAB MÔN HỌC & CẬP NHẬT GIAO DIỆN
+    // ==========================================
+    function switchSubject(key) {
+      currentSubject = key;
+      updateTabStyles();
+      renderCurrentSubject();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateTabStyles() {
+      Object.keys(QUIZ_DATA).forEach(key => {
+        const btn = document.getElementById(`tab-${key}`);
+        if (!btn) return;
+        if (key === currentSubject) {
+          btn.className = "subject-tab shrink-0 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all border bg-blue-600 text-white border-blue-600 shadow-sm";
+        } else {
+          btn.className = "subject-tab shrink-0 px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all border bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200 hover:text-slate-900";
+        }
+      });
+    }
+
+    function renderCurrentSubject() {
+      const sub = QUIZ_DATA[currentSubject];
+      const st = stateBySubject[currentSubject];
+
+      document.getElementById('header-subtitle').textContent = sub.subtitle;
+      document.getElementById('timer-display').textContent = formatTime(st.elapsedSeconds);
+
+      document.getElementById('btn-submit-top').classList.toggle('hidden', st.isSubmitted);
+      document.getElementById('btn-submit-bottom').classList.toggle('hidden', st.isSubmitted);
+
+      document.getElementById('part-1-title').innerHTML = `
+        <span class="px-2.5 py-1 bg-blue-100 text-blue-800 rounded-lg text-xs font-bold">PHẦN I</span>
+        TRẮC NGHIỆM NHIỀU LỰA CHỌN (${sub.part1.length} câu)
+      `;
+
+      const part2Section = document.getElementById('part-2-section');
+      if (sub.part2 && sub.part2.length > 0) {
+        part2Section.classList.remove('hidden');
+        document.getElementById('part-2-title').innerHTML = `
+          <span class="px-2.5 py-1 bg-indigo-100 text-indigo-800 rounded-lg text-xs font-bold">PHẦN II</span>
+          TRẮC NGHIỆM ĐÚNG/SAI (${sub.part2.length} câu)
+        `;
+      } else {
+        part2Section.classList.add('hidden');
+      }
+
+      const part3Section = document.getElementById('part-3-section');
+      if (sub.part3 && sub.part3.length > 0) {
+        part3Section.classList.remove('hidden');
+        document.getElementById('part-3-title').innerHTML = `
+          <span class="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-lg text-xs font-bold">PHẦN III</span>
+          TRẮC NGHIỆM TRẢ LỜI NGẮN (${sub.part3.length} câu)
+        `;
+      } else {
+        part3Section.classList.add('hidden');
+      }
+
+      renderPart1();
+      renderPart2();
+      renderPart3();
+      renderNavigator();
+      updateProgress();
+      renderResultBannerIfSubmitted();
+    }
+
+    function updateProgress() {
+      const sub = QUIZ_DATA[currentSubject];
+      const st = stateBySubject[currentSubject];
+
+      let done = Object.keys(st.answersP1).length;
+      (sub.part2 || []).forEach(q => {
+        const obj = st.answersP2[q.id];
+        if (obj && Object.keys(obj).length === 4) done++;
+      });
+      (sub.part3 || []).forEach(q => {
+        const val = (st.answersP3[q.id] || '').trim();
+        if (val.length > 0) done++;
+      });
+      const total = sub.part1.length + (sub.part2 || []).length + (sub.part3 || []).length;
+      document.getElementById('progress-count').textContent = `${done}/${total}`;
+      document.getElementById('nav-summary').textContent = `${done}/${total}`;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderPart1() {
+      const sub = QUIZ_DATA[currentSubject];
+      const st = stateBySubject[currentSubject];
+      const container = document.getElementById('part-1-container');
+      container.innerHTML = '';
+
+      sub.part1.forEach(q => {
+        const userChoice = st.answersP1[q.id];
+        const card = document.createElement('div');
+        card.id = `q-p1-${q.id}`;
+        card.className = "scroll-mt-36 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow";
+
+        let badgeHtml = '';
+        if (st.isSubmitted) {
+          if (userChoice === q.answer) {
+            badgeHtml = `<span class="shrink-0 px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700">Đúng</span>`;
+          } else if (userChoice) {
+            badgeHtml = `<span class="shrink-0 px-2.5 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-700">Sai (Đáp án: ${q.answer})</span>`;
+          } else {
+            badgeHtml = `<span class="shrink-0 px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-700">Chưa chọn (Đáp án: ${q.answer})</span>`;
+          }
+        }
+
+        let poemHtml = '';
+        if (q.poem) {
+          poemHtml = `
+            <div class="my-3 py-3 px-4 bg-slate-50 border border-slate-200 rounded-xl text-center italic text-slate-700 leading-relaxed text-sm sm:text-base">
+              ${q.poem.map((line, i) => i === q.poem.length - 1
+                ? `<div class="text-xs sm:text-sm text-slate-500 mt-1 not-italic font-medium">${line}</div>`
+                : `<div>${line}</div>`
+              ).join('')}
+            </div>
+          `;
+        }
+
+        const optionsHtml = ['A', 'B', 'C', 'D'].map(key => {
+          const isSelected = userChoice === key;
+          const isCorrect = q.answer === key;
+
+          let cls = "bg-slate-50 border-slate-200 text-slate-700 hover:bg-blue-50 hover:border-blue-300";
+          let labelCls = "bg-white border-slate-300 text-slate-700";
+          let textCls = "";
+
+          if (st.isSubmitted) {
+            if (isCorrect) {
+              cls = "bg-emerald-50 border-emerald-500 text-emerald-900 ring-1 ring-emerald-500";
+              labelCls = "bg-emerald-600 border-emerald-600 text-white";
+              textCls = "font-semibold underline decoration-emerald-600 underline-offset-2";
+            } else if (isSelected && !isCorrect) {
+              cls = "bg-rose-50 border-rose-500 text-rose-900 ring-1 ring-rose-500";
+              labelCls = "bg-rose-600 border-rose-600 text-white";
+              textCls = "line-through decoration-rose-400";
+            } else {
+              cls = "bg-slate-50 border-slate-200 text-slate-500 opacity-75";
+            }
+          } else if (isSelected) {
+            cls = "bg-blue-50 border-blue-500 text-blue-900 ring-1 ring-blue-500";
+            labelCls = "bg-blue-600 border-blue-600 text-white";
+            textCls = "font-medium";
+          }
+
+          const disabledAttr = st.isSubmitted ? 'disabled' : '';
+          return `
+            <button type="button" ${disabledAttr} onclick="selectP1(${q.id}, '${key}')"
+              class="option-card w-full text-left flex items-start gap-3 p-3 rounded-xl border ${cls} ${disabledAttr ? 'cursor-default' : 'cursor-pointer'}">
+              <span class="shrink-0 w-7 h-7 rounded-lg border text-xs font-extrabold flex items-center justify-center ${labelCls}">
+                ${key}
+              </span>
+              <span class="text-sm sm:text-base leading-snug pt-0.5 ${textCls}">${q.options[key]}</span>
+            </button>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
+              <span class="text-blue-700 mr-1">Câu ${q.id}:</span>${q.question}
+            </h3>
+            ${badgeHtml}
+          </div>
+          ${poemHtml}
+          <div class="mt-3.5 grid grid-cols-1 gap-2">
+            ${optionsHtml}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderPart2() {
+      const sub = QUIZ_DATA[currentSubject];
+      const st = stateBySubject[currentSubject];
+      const container = document.getElementById('part-2-container');
+      container.innerHTML = '';
+
+      (sub.part2 || []).forEach(q => {
+        const userObj = st.answersP2[q.id] || {};
+        const card = document.createElement('div');
+        card.id = `q-p2-${q.id}`;
+        card.className = "scroll-mt-36 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm";
+
+        const sourceHtml = q.source ? `<div class="text-xs italic text-slate-500 mt-2 text-right">${q.source}</div>` : '';
+
+        const itemsHtml = q.items.map(it => {
+          const userVal = userObj[it.key];
+          const isRight = userVal === it.answer;
+
+          let rowCls = "bg-slate-50 border-slate-200";
+          let labelCls = "text-slate-900";
+          let textCls = "text-slate-700";
+          let statusBadge = '';
+
+          if (st.isSubmitted) {
+            if (isRight) {
+              rowCls = "bg-emerald-50 border-emerald-400";
+              labelCls = "text-emerald-800";
+              textCls = "text-emerald-950 font-medium";
+              statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0">Đúng</span>`;
+            } else {
+              rowCls = "bg-rose-50 border-rose-400";
+              labelCls = "text-rose-800";
+              textCls = "text-rose-950";
+              const correctLabel = it.answer ? 'Đúng' : 'Sai';
+              statusBadge = `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 shrink-0">Đáp án: ${correctLabel}</span>`;
+            }
+          }
+
+          const trueBtnCls = userVal === true
+            ? (st.isSubmitted ? (it.answer ? "bg-emerald-600 text-white border-emerald-600" : "bg-rose-600 text-white border-rose-600") : "bg-blue-600 text-white border-blue-600")
+            : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100";
+
+          const falseBtnCls = userVal === false
+            ? (st.isSubmitted ? (!it.answer ? "bg-emerald-600 text-white border-emerald-600" : "bg-rose-600 text-white border-rose-600") : "bg-blue-600 text-white border-blue-600")
+            : "bg-white text-slate-600 border-slate-300 hover:bg-slate-100";
+
+          const disabledAttr = st.isSubmitted ? 'disabled' : '';
+          return `
+            <div class="p-3 rounded-xl border ${rowCls} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="flex-1 text-sm sm:text-base leading-snug ${textCls}">
+                <span class="font-extrabold mr-1.5 ${labelCls}">${it.key})</span>${it.text}
+              </div>
+              <div class="flex items-center gap-2 shrink-0 justify-end">
+                ${statusBadge}
+                <button type="button" ${disabledAttr} onclick="selectP2(${q.id}, '${it.key}', true)"
+                  class="px-3 py-1 text-xs font-bold rounded-lg border transition ${trueBtnCls} ${disabledAttr ? 'cursor-default' : 'cursor-pointer'}">
+                  Đúng
+                </button>
+                <button type="button" ${disabledAttr} onclick="selectP2(${q.id}, '${it.key}', false)"
+                  class="px-3 py-1 text-xs font-bold rounded-lg border transition ${falseBtnCls} ${disabledAttr ? 'cursor-default' : 'cursor-pointer'}">
+                  Sai
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm sm:text-base font-extrabold text-indigo-900">
+              Câu ${q.id} (Câu ${q.globalId})
+            </h3>
+          </div>
+          <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 leading-relaxed mb-3">
+            ${q.passage}
+            ${sourceHtml}
+          </div>
+          <div class="space-y-2">
+            ${itemsHtml}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderPart3() {
+      const sub = QUIZ_DATA[currentSubject];
+      const st = stateBySubject[currentSubject];
+      const container = document.getElementById('part-3-container');
+      container.innerHTML = '';
+
+      (sub.part3 || []).forEach(q => {
+        const val = st.answersP3[q.id] || '';
+        const normVal = val.trim().replace(/\s+/g, '').replace(',', '.');
+        const isCorrect = q.answers.some(a => a.trim().replace(/\s+/g, '').replace(',', '.') === normVal);
+
+        const card = document.createElement('div');
+        card.id = `q-p3-${q.id}`;
+        card.className = "scroll-mt-36 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm";
+
+        let badgeHtml = '';
+        let inputCls = "bg-slate-50 border-slate-300 text-slate-900 focus:border-amber-500 focus:ring-amber-200";
+        if (st.isSubmitted) {
+          if (isCorrect) {
+            badgeHtml = `<span class="shrink-0 px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700">Đúng</span>`;
+            inputCls = "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold";
+          } else {
+            badgeHtml = `<span class="shrink-0 px-2.5 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-700">Sai (Đáp án: ${q.answers[0]})</span>`;
+            inputCls = "bg-rose-50 border-rose-500 text-rose-900 font-bold";
+          }
+        }
+
+        const disabledAttr = st.isSubmitted ? 'disabled' : '';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
+              <span class="text-amber-700 mr-1">Câu ${q.id} (Câu ${q.globalId}):</span>${q.question}
+            </h3>
+            ${badgeHtml}
+          </div>
+          <div class="mt-3 flex items-center gap-2 max-w-xs">
+            <input type="text" ${disabledAttr} value="${val.replace(/"/g, '&quot;')}"
+              oninput="inputP3(${q.id}, this.value)"
+              placeholder="Nhập đáp án..."
+              class="w-full px-3.5 py-2 text-sm rounded-xl border outline-none focus:ring-2 transition ${inputCls}" />
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function inputP3(qId, val) {
+      const st = stateBySubject[currentSubject];
+      if (st.isSubmitted) return;
+      st.answersP3[qId] = val;
+      updateProgress();
+      renderNavigator();
+    }
+
+    function renderNavigator() {
+      const sub = QUIZ_DATA[currentSubject];
+      const st = stateBySubject[currentSubject];
+      const grid = document.getElementById('navigator-grid');
+      grid.innerHTML = '';
+
+      sub.part1.forEach(q => {
+        const userChoice = st.answersP1[q.id];
+        let cls = "bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200";
+        if (st.isSubmitted) {
+          cls = (userChoice === q.answer)
+            ? "bg-emerald-600 border-emerald-600 text-white"
+            : "bg-rose-600 border-rose-600 text-white";
+        } else if (userChoice) {
+          cls = "bg-blue-600 border-blue-600 text-white";
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = q.id;
+        btn.className = `h-8 rounded-lg border text-xs font-bold transition ${cls}`;
+        btn.onclick = () => {
+          const el = document.getElementById(`q-p1-${q.id}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+        grid.appendChild(btn);
+      });
+
+      (sub.part2 || []).forEach(q => {
+        const obj = st.answersP2[q.id] || {};
+        const answeredCount = Object.keys(obj).length;
+        let cls = "bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200";
+        if (st.isSubmitted) {
+          const allRight = q.items.every(it => obj[it.key] === it.answer);
+          cls = allRight
+            ? "bg-emerald-600 border-emerald-600 text-white"
+            : "bg-rose-600 border-rose-600 text-white";
+        } else if (answeredCount === 4) {
+          cls = "bg-blue-600 border-blue-600 text-white";
+        } else if (answeredCount > 0) {
+          cls = "bg-blue-100 border-blue-400 text-blue-800";
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = q.globalId;
+        btn.title = `Phần II - Câu ${q.id}`;
+        btn.className = `h-8 rounded-lg border text-xs font-bold transition ${cls}`;
+        btn.onclick = () => {
+          const el = document.getElementById(`q-p2-${q.id}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+        grid.appendChild(btn);
+      });
+
+      (sub.part3 || []).forEach(q => {
+        const val = (st.answersP3[q.id] || '').trim();
+        const normVal = val.replace(/\s+/g, '').replace(',', '.');
+        const isCorrect = q.answers.some(a => a.trim().replace(/\s+/g, '').replace(',', '.') === normVal);
+
+        let cls = "bg-slate-100 border-slate-300 text-slate-700 hover:bg-slate-200";
+        if (st.isSubmitted) {
+          cls = isCorrect
+            ? "bg-emerald-600 border-emerald-600 text-white"
+            : "bg-rose-600 border-rose-600 text-white";
+        } else if (val.length > 0) {
+          cls = "bg-blue-600 border-blue-600 text-white";
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = q.globalId;
+        btn.title = `Phần III - Câu ${q.id}`;
+        btn.className = `h-8 rounded-lg border text-xs font-bold transition ${cls}`;
+        btn.onclick = () => {
+          const el = document.getElementById(`q-p3-${q.id}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderResultBannerIfSubmitted() {
+      const sub = QUIZ_DATA[currentSubject];
+      const st = stateBySubject[currentSubject];
+      const banner = document.getElementById('result-banner');
+
+      if (!st.isSubmitted) {
+        banner.classList.add('hidden');
+        return;
+      }
+
+      let p1Correct = 0;
+      sub.part1.forEach(q => {
+        if (st.answersP1[q.id] === q.answer) p1Correct++;
+      });
+
+      let p2Correct = 0;
+      let p2TotalItems = 0;
+      (sub.part2 || []).forEach(q => {
+        const obj = st.answersP2[q.id] || {};
+        q.items.forEach(it => {
+          p2TotalItems++;
+          if (obj[it.key] === it.answer) p2Correct++;
+        });
+      });
+
+      let p3Correct = 0;
+      const p3Total = (sub.part3 || []).length;
+      (sub.part3 || []).forEach(q => {
+        const val = (st.answersP3[q.id] || '').trim().replace(/\s+/g, '').replace(',', '.');
+        if (q.answers.some(a => a.trim().replace(/\s+/g, '').replace(',', '.') === val)) p3Correct++;
+      });
+
+      const totalItems = sub.part1.length + p2TotalItems + p3Total;
+      const score = totalItems > 0 ? (((p1Correct + p2Correct + p3Correct) / totalItems) * 10).toFixed(2) : "0.00";
+
+      document.getElementById('score-total').textContent = score;
+      const msg = document.getElementById('result-message');
+      let badgeText = "Cần cố gắng";
+      let badgeCls = "bg-amber-100 text-amber-800";
+
+      if (Number(score) >= 8) {
+        badgeText = "Xuất sắc";
+        badgeCls = "bg-emerald-100 text-emerald-800";
+        msg.textContent = `Làm tốt lắm! Bạn đã nắm vững kiến thức môn ${sub.name}.`;
+      } else if (Number(score) >= 5) {
+        badgeText = "Đạt yêu cầu";
+        badgeCls = "bg-blue-100 text-blue-800";
+        msg.textContent = "Khá tốt! Hãy xem lại các câu tô đỏ để đạt điểm tối đa nhé.";
+      } else {
+        msg.textContent = "Hãy kiểm tra kỹ các đáp án đúng được tô xanh bên dưới và thử sức lại nhé!";
+      }
+
+      const grid = document.getElementById('result-stats-grid');
+      grid.innerHTML = `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 text-center">
+          <span class="text-xs font-semibold text-slate-500 block">Phần I (Đúng)</span>
+          <span class="text-lg font-extrabold text-emerald-600 tabular-nums">${p1Correct}/${sub.part1.length}</span>
+        </div>
+        ${(sub.part2 || []).length > 0 ? `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 text-center">
+          <span class="text-xs font-semibold text-slate-500 block">Phần II (Ý đúng)</span>
+          <span class="text-lg font-extrabold text-emerald-600 tabular-nums">${p2Correct}/${p2TotalItems}</span>
+        </div>` : `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 text-center">
+          <span class="text-xs font-semibold text-slate-500 block">Số câu sai / bỏ</span>
+          <span class="text-lg font-extrabold text-rose-600 tabular-nums">${sub.part1.length - p1Correct}</span>
+        </div>`}
+        ${p3Total > 0 ? `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 text-center">
+          <span class="text-xs font-semibold text-slate-500 block">Phần III (Đúng)</span>
+          <span class="text-lg font-extrabold text-emerald-600 tabular-nums">${p3Correct}/${p3Total}</span>
+        </div>` : `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 text-center">
+          <span class="text-xs font-semibold text-slate-500 block">Thời gian làm</span>
+          <span class="text-lg font-extrabold text-blue-700 tabular-nums">${formatTime(st.elapsedSeconds)}</span>
+        </div>`}
+        <div class="bg-white p-3 rounded-xl border border-slate-200 text-center">
+          <span class="text-xs font-semibold text-slate-500 block">Xếp loại</span>
+          <span class="inline-block mt-1 px-2.5 py-0.5 text-xs font-bold rounded-full ${badgeCls}">${badgeText}</span>
+        </div>
+      `;
+
+      banner.classList.remove('hidden');
+    }
+
+    // ==========================================
+    // 4. TƯƠNG TÁC NGƯỜI DÙNG
+    // ==========================================
+    function selectP1(qId, choice) {
+      const st = stateBySubject[currentSubject];
+      if (st.isSubmitted) return;
+      st.answersP1[qId] = choice;
+      renderPart1();
+      renderNavigator();
+      updateProgress();
+    }
+
+    function selectP2(qId, key, val) {
+      const st = stateBySubject[currentSubject];
+      if (st.isSubmitted) return;
+      if (!st.answersP2[qId]) st.answersP2[qId] = {};
+      st.answersP2[qId][key] = val;
+      renderPart2();
+      renderNavigator();
+      updateProgress();
+    }
+
+    function submitQuiz() {
+      const sub = QUIZ_DATA[currentSubject];
+      const st = stateBySubject[currentSubject];
+      if (st.isSubmitted) return;
+
+      const doneP1 = Object.keys(st.answersP1).length;
+      let doneP2Items = 0;
+      let totalP2Items = 0;
+      (sub.part2 || []).forEach(q => {
+        totalP2Items += q.items.length;
+        if (st.answersP2[q.id]) doneP2Items += Object.keys(st.answersP2[q.id]).length;
+      });
+      const doneP3 = (sub.part3 || []).filter(q => (st.answersP3[q.id] || '').trim().length > 0).length;
+      const totalP3 = (sub.part3 || []).length;
+      const unanswered = (sub.part1.length - doneP1) + (totalP2Items - doneP2Items) + (totalP3 - doneP3);
+
+      if (unanswered > 0) {
+        showModal(
+          "Xác nhận nộp bài",
+          `Bạn còn ${unanswered} câu/ý chưa chọn đáp án. Bạn có chắc chắn muốn nộp bài môn ${sub.name} ngay bây giờ không?`,
+          () => {
+            closeModal();
+            st.isSubmitted = true;
+            renderCurrentSubject();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        );
+      } else {
+        st.isSubmitted = true;
+        renderCurrentSubject();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function confirmReset() {
+      const sub = QUIZ_DATA[currentSubject];
+      showModal(
+        "Làm lại bài thi",
+        `Toàn bộ đáp án bạn đã chọn và thời gian làm bài môn ${sub.name} sẽ được đặt lại về ban đầu. Bạn có muốn tiếp tục?`,
+        () => {
+          closeModal();
+          stateBySubject[currentSubject] = {
+            answersP1: {},
+            answersP2: {},
+            answersP3: {},
+            isSubmitted: false,
+            elapsedSeconds: 0
+          };
+          renderCurrentSubject();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      );
+    }
+
+    // Modal Helpers
+    let modalConfirmCallback = null;
+    function showModal(title, desc, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      modalConfirmCallback = onConfirm;
+      const modal = document.getElementById('custom-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('custom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      modalConfirmCallback = null;
+    }
+
+    document.getElementById('modal-confirm').addEventListener('click', () => {
+      if (modalConfirmCallback) modalConfirmCallback();
+    });
+
+    window.addEventListener('scroll', () => {
+      const btnTop = document.getElementById('btn-top');
+      if (window.scrollY > 400) {
+        btnTop.classList.remove('hidden');
+      } else {
+        btnTop.classList.add('hidden');
+      }
+    });
+
+    // Khởi tạo ngay khi tải trang
+    document.addEventListener('DOMContentLoaded', () => {
+      updateTabStyles();
+      renderCurrentSubject();
+      startTimer();
+    });
+  </script>
+</body>
+</html>
